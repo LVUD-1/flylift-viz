@@ -1931,7 +1931,7 @@ html,body{margin:0;padding:0;width:100%;max-width:100%;overflow-x:hidden;backgro
     <span class="viz-badge robot-tag" id="tag-destination">放箱点</span>
     <span class="viz-badge robot-tag" id="tag-cache" hidden></span>
   </div>
-  <div class="viz-row text-small" aria-label="颜色说明"><span class="viz-badge" id="legend-fly">银灰·飞梯</span><span class="viz-badge" id="legend-agv">绿色·潜伏（算法派单）</span><span class="viz-badge" id="legend-box">橙色·搬运箱/占用</span><span class="viz-badge" id="legend-lock">紫色竖标·缓存位锁定</span><button class="btn" id="lock-example" type="button">看紫色锁定</button><span class="viz-badge" id="legend-compare" hidden>红虚线·原单机即时最省候选</span><span class="viz-badge">灰色·初始库存</span></div>
+  <div class="viz-row text-small" aria-label="颜色说明"><span class="viz-badge" id="legend-fly">蓝色·飞梯</span><span class="viz-badge" id="legend-agv">绿色·潜伏（算法派单）</span><span class="viz-badge" id="legend-box">橙色·搬运箱/占用</span><span class="viz-badge" id="legend-lock">紫色竖标·缓存位锁定</span><button class="btn" id="lock-example" type="button">看紫色锁定</button><span class="viz-badge" id="legend-compare" hidden>红虚线·原单机即时最省候选</span><span class="viz-badge">灰色·初始库存</span></div>
   <div class="viz-controls"><button class="btn" id="robot-follow" type="button" aria-pressed="false">锁定飞梯：关</button><button class="btn" id="robot-pan" type="button" aria-pressed="false">拖动：旋转</button><label for="robot-angle">水平环绕 <strong id="robot-degrees" class="tabular-nums">0° / 1080°</strong></label><button class="btn" id="robot-orbit" type="button" aria-pressed="false">自动环绕三圈</button></div>
   <input class="form-range" id="robot-angle" type="range" min="0" max="1080" value="0" aria-label="水平旋转视角，最多1080度；拖动画面可继续旋转">
   <div class="text-small text-muted">自由视角下，选择“拖动：平移”后拖动画面可移动观察点；滚轮缩放。点“锁定飞梯”可重新跟随机器人。</div>
@@ -2290,8 +2290,7 @@ const jobs = __D.jobs;
   const cacheIntervals=agvJobs.map(m=>{const j=flyById.get(m.id);return {cache:m.cache,kind:m.kind,start:m.kind==='IN'?m.drop_done:j.f,end:m.kind==='IN'?j.b:m.pick_done,visualPickup:m.kind==='IN'?j.e+(j.b-j.e)*.4:m.arrive_pick,lockEnd:m.kind==='OUT'?j.f+40:0};});
   const robot=new T.Group();scene.add(robot);
   /* ===== 依实机外形：扁平方柱 + 黑色滑台总成 ===== */
-  const silver = mat(0xc9ced4), dk = mat(0x34383d), dk2 = mat(0x1e2225),
-        accent = mat(0x2f7fd4);
+  const silver = blue, dk = blue, dk2 = metal, accent = blue;
 
   // 底座：黑色扁平底盘 + 驱动模块
   box(robot,0.80,0.52,0.20,dk,0,0,0.12);
