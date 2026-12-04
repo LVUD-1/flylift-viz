@@ -82,19 +82,18 @@
 
 </script>
 <script>
-/* 拓展场景：仓库内部 —— 5 条货架 / 4 条巷道各一台飞梯 / 多台潜伏机器人 / 取货点 */
+/* 拓展场景：仓库内部 —— 窄巷道夹着飞梯 / 飞梯取放货 / 潜伏机器人到取货点接货送货 */
 (function () {
   const T = window.THREE;
   const host = document.getElementById('scene');
   const W = () => host.clientWidth || 1000;
   const H = () => host.clientHeight || 560;
 
-  /* ---------- 基础设施 ---------- */
   const scene = new T.Scene();
   scene.background = new T.Color(0xeef2f7);
-  scene.fog = new T.Fog(0xeef2f7, 36, 74);
+  scene.fog = new T.Fog(0xeef2f7, 40, 80);
 
-  const camera = new T.PerspectiveCamera(42, W() / H(), 0.1, 300);
+  const camera = new T.PerspectiveCamera(42, W() / H(), 0.1, 320);
   camera.up.set(0, 0, 1);
 
   const renderer = new T.WebGLRenderer({ antialias: true });
@@ -104,21 +103,19 @@
   renderer.shadowMap.type = T.PCFSoftShadowMap;
   host.appendChild(renderer.domElement);
 
-  /* ---------- 灯光 ---------- */
-  scene.add(new T.HemisphereLight(0xffffff, 0xd6dde6, 0.85));
-  const sun = new T.DirectionalLight(0xffffff, 0.85);
-  sun.position.set(-12, -16, 24);
+  scene.add(new T.HemisphereLight(0xffffff, 0xd6dde6, 0.9));
+  const sun = new T.DirectionalLight(0xffffff, 0.8);
+  sun.position.set(-10, -14, 22);
   sun.castShadow = true;
   sun.shadow.mapSize.set(1024, 1024);
-  sun.shadow.camera.left = -20; sun.shadow.camera.right = 20;
-  sun.shadow.camera.top = 20; sun.shadow.camera.bottom = -20;
+  sun.shadow.camera.left = -18; sun.shadow.camera.right = 18;
+  sun.shadow.camera.top = 18; sun.shadow.camera.bottom = -18;
   sun.shadow.camera.far = 70;
   scene.add(sun);
-  const rim = new T.DirectionalLight(0xdfe9f5, 0.35);
-  rim.position.set(16, 14, 12);
+  const rim = new T.DirectionalLight(0xdfe9f5, 0.3);
+  rim.position.set(14, 12, 10);
   scene.add(rim);
 
-  /* ---------- 材质 ---------- */
   const M = {
     floor: new T.MeshStandardMaterial({ color: 0xe4e9ef, roughness: .96 }),
     wall: new T.MeshStandardMaterial({ color: 0xf3f5f8, roughness: .95, side: T.DoubleSide }),
@@ -144,28 +141,28 @@
     return m;
   };
 
-  /* ---------- 仓库尺寸 ---------- */
-  const WH_X = 24, WH_Y = 24, WALL_H = 6.4;
-
+  /* ---------- 仓库 ---------- */
+  const WH_X = 26, WH_Y = 20, WALL_H = 6.4;
   const floor = new T.Mesh(new T.PlaneGeometry(WH_X, WH_Y), M.floor);
   floor.receiveShadow = true;
   scene.add(floor);
 
-  const grid = new T.GridHelper(WH_X, 12, 0xcfd6de, 0xdde3ea);
+  const grid = new T.GridHelper(WH_X, 13, 0xcfd6de, 0xdde3ea);
   grid.rotation.x = Math.PI / 2;
-  grid.position.set(0, 0, 0.012);
+  grid.position.z = 0.012;
   scene.add(grid);
 
   box(WH_X, 0.2, WALL_H, M.wall, 0, WH_Y / 2, WALL_H / 2);
   box(0.2, WH_Y, WALL_H, M.wall, -WH_X / 2, 0, WALL_H / 2);
   box(0.2, WH_Y, WALL_H, M.wall, WH_X / 2, 0, WALL_H / 2);
-  box(WH_X, 0.06, 0.16, M.post, 0, WH_Y / 2 - 0.12, 2.2);
-  for (const yy of [-7, 0, 7]) box(WH_X - 2, 0.28, 0.10, M.lamp, 0, yy, WALL_H - 0.25);
+  for (const yy of [-6, 0, 6]) box(WH_X - 2, 0.30, 0.10, M.lamp, 0, yy, WALL_H - 0.25);
 
-  /* ---------- 货架 ---------- */
-  const ROWS = [-8.0, -4.0, 0, 4.0, 8.0];
+  /* ---------- 5 条货架，窄巷道 ---------- */
+  const DEPTH = 1.05, AISLE = 1.45;
+  const STEP = DEPTH + AISLE;
+  const ROWS = [-2 * STEP, -STEP, 0, STEP, 2 * STEP];
   const AISLES = ROWS.slice(0, -1).map((r, i) => (r + ROWS[i + 1]) / 2);
-  const LEN = 18, LEVELS = 10, LV0 = 0.55, LVD = 0.44, DEPTH = 1.05;
+  const LEN = 18, LEVELS = 10, LV0 = 0.55, LVD = 0.44;
 
   const toteGeo = new T.BoxGeometry(0.40, 0.62, 0.30);
   const totes = new T.InstancedMesh(toteGeo, M.tote, 3000);
@@ -179,7 +176,7 @@
       const z = LV0 + lev * LVD;
       box(LEN, DEPTH, 0.05, M.shelf, 0, ry, z);
       for (let x = -LEN / 2 + 0.42; x < LEN / 2 - 0.2; x += 0.56) {
-        if (Math.random() < 0.5) {
+        if (Math.random() < 0.52) {
           dummy.position.set(x, ry + (Math.random() - .5) * .04, z + 0.19);
           dummy.updateMatrix();
           totes.setMatrixAt(n++, dummy.matrix);
@@ -190,73 +187,99 @@
       for (const dy of [-DEPTH / 2 + 0.06, DEPTH / 2 - 0.06]) {
         box(0.08, 0.08, LEVELS * LVD + 0.5, M.post, px, ry + dy, (LEVELS * LVD + 0.5) / 2);
       }
-      box(0.06, DEPTH, 0.06, M.post, px, ry, LV0 + LEVELS * LVD);
-    }
-    for (const px of [-LEN / 2, LEN / 2]) {
-      const brace = box(0.06, 0.06, 3.4, M.post, px, ry, 1.9);
-      brace.rotation.x = 0.72;
     }
   });
   totes.count = n;
 
+  /* ---------- 巷道承重横梁（飞梯挂在上面跑） ---------- */
+  const RAIL_Z = 4.85;
+  AISLES.forEach((ay) => {
+    for (const dy of [-0.62, 0.62]) {
+      box(LEN, 0.09, 0.11, M.lug, 0, ay + dy, RAIL_Z);
+      box(LEN, 0.03, 0.05, M.post, 0, ay + dy, RAIL_Z - 0.07);
+    }
+  });
+
+  /* ---------- 取货点（每条巷道两端） ---------- */
+  const STATIONS = [];
+  AISLES.forEach((ay, i) => {
+    STATIONS.push({ x: -9.2, y: ay, aisle: i });
+    STATIONS.push({ x: 9.2, y: ay, aisle: i });
+  });
+  STATIONS.forEach((st) => {
+    box(1.9, 1.15, 0.05, M.pad, st.x, st.y, 0.03);
+    box(1.9, 0.07, 0.13, M.line, st.x, st.y - 0.54, 0.08);
+    box(1.9, 0.07, 0.13, M.line, st.x, st.y + 0.54, 0.08);
+    box(0.07, 1.15, 0.13, M.line, st.x - 0.91, st.y, 0.08);
+    box(0.07, 1.15, 0.13, M.line, st.x + 0.91, st.y, 0.08);
+  });
+
   /* ---------- 飞梯机器人 ---------- */
+  const CYCLE = 14;
   const lifts = [];
   AISLES.forEach((ay, i) => {
     const g = new T.Group();
     scene.add(g);
-    box(0.95, 0.62, 0.24, M.carriage, 0, 0, 0.13, g);
-    for (const yy of [-.24, .24]) for (const xx of [-.32, .32]) {
-      const w = new T.Mesh(new T.CylinderGeometry(.10, .10, .07, 14), M.lug);
-      w.rotation.x = Math.PI / 2; w.position.set(xx, yy, .10); w.castShadow = true; g.add(w);
+    // 滑车（骑在两根横梁上）
+    box(0.70, 1.30, 0.12, M.lug, 0, 0, RAIL_Z + 0.06, g);
+    for (const dy of [-0.62, 0.62]) {
+      for (const dx of [-0.22, 0.22]) {
+        const roller = new T.Mesh(new T.CylinderGeometry(.07, .07, .10, 12), M.post);
+        roller.rotation.x = Math.PI / 2;
+        roller.position.set(dx, dy, RAIL_Z + 0.14);
+        g.add(roller);
+      }
     }
-    box(0.17, 0.17, 5.1, M.mast, 0, 0, 2.55, g);
-    box(0.05, 0.03, 5.0, M.lug, 0.09, 0, 2.55, g);
+    // 两根可伸缩钢索（滑车 → 载货台）
+    const cableGeo = new T.BoxGeometry(0.045, 0.045, 1);
+    const cableA = new T.Mesh(cableGeo, M.lug);
+    const cableB = new T.Mesh(cableGeo, M.lug);
+    cableA.position.set(0, -0.42, RAIL_Z / 2);
+    cableB.position.set(0, 0.42, RAIL_Z / 2);
+    g.add(cableA); g.add(cableB);
 
     const car = new T.Group();
     g.add(car);
-    box(0.66, 0.50, 0.10, M.carriage, 0, 0, 0, car);
-    box(0.66, 0.05, 0.16, M.carriage, 0, 0.24, 0.02, car);
-    box(0.66, 0.05, 0.16, M.carriage, 0, -0.24, 0.02, car);
-    box(0.30, 0.16, 0.70, M.carriage, 0, 0, 0.10, car);
-    const crate = box(0.52, 0.40, 0.34, M.carrying, 0, 0, 0.28, car);
-    lifts.push({ g: g, car: car, crate: crate, phase: i * 1.6, home: (i % 2 ? 3.2 : -3.2) });
+    box(0.78, 0.56, 0.12, M.carriage, 0, 0, 0, car);
+    box(0.62, 0.05, 0.14, M.carriage, 0, 0.21, 0.02, car);
+    box(0.62, 0.05, 0.14, M.carriage, 0, -0.21, 0.02, car);
+    box(0.26, 0.14, 0.60, M.carriage, 0, 0, 0.08, car);
+    const crate = box(0.50, 0.38, 0.32, M.carrying, 0, 0, 0.26, car);
+    crate.visible = false;
+
+    lifts.push({
+      g: g, car: car, crate: crate, aisle: ay, cableA: cableA, cableB: cableB,
+      phase: (i * CYCLE) / 4,
+      pickX: (i % 2 ? 3.4 : -3.4),
+      handX: (i % 2 ? 9.2 : -9.2),
+      level: 2 + (i % 4) * 2
+    });
   });
 
   /* ---------- 潜伏机器人 ---------- */
   const agvs = [];
-  const AGV_LANES = [-9.9, 9.9];
   for (let i = 0; i < 6; i++) {
     const g = new T.Group();
     scene.add(g);
-    box(0.98, 0.68, 0.17, M.agv, 0, 0, 0.16, g);
-    const deck = box(0.60, 0.48, 0.07, M.agvDeck, 0, 0, 0.28, g);
-    for (const yy of [-.33, .33]) for (const xx of [-.31, .31]) {
+    box(0.96, 0.66, 0.17, M.agv, 0, 0, 0.16, g);
+    const deck = box(0.58, 0.46, 0.07, M.agvDeck, 0, 0, 0.28, g);
+    for (const yy of [-.32, .32]) for (const xx of [-.30, .30]) {
       const w = new T.Mesh(new T.CylinderGeometry(.09, .09, .06, 12), M.lug);
       w.rotation.x = Math.PI / 2; w.position.set(xx, yy, .08); w.castShadow = true; g.add(w);
     }
-    const cr = box(0.52, 0.40, 0.32, M.carrying, 0, 0, 0.46, g);
-    agvs.push({ g: g, deck: deck, crate: cr, seed: i * 1.7, lane: AGV_LANES[i % 2] });
+    const cr = box(0.50, 0.38, 0.30, M.carrying, 0, 0, 0.44, g);
+    cr.visible = false;
+    agvs.push({
+      g: g, deck: deck, crate: cr,
+      station: STATIONS[(i * 2) % STATIONS.length],
+      drop: { x: (i % 2 ? 1 : -1) * 11.4, y: (i % 2 ? 1 : -1) * 7.4 },
+      phase: (i * CYCLE) / 6
+    });
   }
 
-  /* ---------- 取货点 ---------- */
-  const STATIONS = [
-    { x: -11.2, y: -6.0 }, { x: 11.2, y: -6.0 },
-    { x: -11.2, y: 6.0 }, { x: 11.2, y: 6.0 }
-  ];
-  STATIONS.forEach((st) => {
-    box(2.4, 1.2, 0.05, M.pad, st.x, st.y, 0.03);
-    box(2.4, 0.08, 0.14, M.line, st.x, st.y - 0.56, 0.08);
-    box(2.4, 0.08, 0.14, M.line, st.x, st.y + 0.56, 0.08);
-    box(0.08, 1.2, 0.14, M.line, st.x - 1.16, st.y, 0.08);
-    box(0.08, 1.2, 0.14, M.line, st.x + 1.16, st.y, 0.08);
-    box(0.9, 0.7, 0.55, M.agvDeck, st.x, st.y + 0.9, 0.28);
-  });
-
-  AISLES.forEach((ay) => box(LEN + 3, 0.06, 0.01, M.line, 0, ay, 0.02));
-
   /* ---------- 相机 ---------- */
-  const camTarget = new T.Vector3(0, 1.5, 2.2);
-  let theta = -2.35, phi = 0.46, radius = 27;
+  const camTarget = new T.Vector3(0, -3.7, 2.2);
+  let theta = -2.20, phi = 0.40, radius = 20;
   let paused = false, speed = 1, autoOrbit = true;
   let dragging = false, lastX = 0, lastY = 0;
 
@@ -289,33 +312,84 @@
   });
   renderer.domElement.addEventListener('wheel', (e) => {
     e.preventDefault();
-    radius = Math.max(12, Math.min(46, radius + e.deltaY * 0.02));
+    radius = Math.max(11, Math.min(42, radius + e.deltaY * 0.02));
   }, { passive: false });
 
-  /* ---------- 动画 ---------- */
+  /* ---------- 作业时序 ---------- */
   const clock = new T.Clock();
-  let t = 0;
+  let time = 0;
+  const smooth = (u) => u * u * (3 - 2 * u);
+  const seg = (u, a, b) => Math.max(0, Math.min(1, (u - a) / (b - a)));
 
   function tick() {
     requestAnimationFrame(tick);
     const dt = Math.min(clock.getDelta(), 0.05) * speed;
-    if (!paused) t += dt;
-    if (autoOrbit) theta += dt * 0.06;
+    if (!paused) time += dt;
+    if (autoOrbit) theta += dt * 0.055;
 
-    lifts.forEach((L, i) => {
-      const x = L.home + Math.sin(t * 0.22 + L.phase) * 5.2;
-      L.g.position.set(x, AISLES[i], 0);
-      const cyc = (t * 0.42 + i * 1.9) % 1;
-      L.car.position.z = 0.62 + (0.5 - 0.5 * Math.cos(cyc * Math.PI * 2)) * 3.6;
+    lifts.forEach((L) => {
+      const u = ((time + L.phase) % CYCLE) / CYCLE;
+      const zLevel = LV0 + L.level * LVD;
+      const zTop = RAIL_Z - 0.75;
+      const zHand = 0.95;
+      let x, z, show = false;
+
+      if (u < 0.16) {                       // 停在自己货位
+        x = L.pickX; z = zLevel;
+      } else if (u < 0.30) {                // 取箱后升到货架上方
+        x = L.pickX;
+        z = zLevel + (zTop - zLevel) * smooth(seg(u, 0.16, 0.30));
+        show = true;
+      } else if (u < 0.58) {                // 在货架上方驶向取货点
+        x = L.pickX + (L.handX - L.pickX) * smooth(seg(u, 0.30, 0.58));
+        z = zTop; show = true;
+      } else if (u < 0.70) {                // 在取货点下降到接货高度
+        x = L.handX;
+        z = zTop + (zHand - zTop) * smooth(seg(u, 0.58, 0.70));
+        show = true;
+      } else if (u < 0.78) {                // 交货
+        x = L.handX; z = zHand; show = true;
+      } else if (u < 0.90) {                // 空车升回货架上方
+        x = L.handX; z = zHand + (zTop - zHand) * smooth(seg(u, 0.78, 0.90));
+      } else {                              // 返回货位
+        x = L.handX + (L.pickX - L.handX) * smooth(seg(u, 0.90, 1.0));
+        z = zTop;
+      }
+
+      L.g.position.set(x, L.aisle, 0);
+      L.car.position.z = z;
+      L.crate.visible = show;
+      const cableLen = Math.max(0.05, RAIL_Z - z - 0.06);
+      L.cableA.scale.z = cableLen;
+      L.cableB.scale.z = cableLen;
+      L.cableA.position.z = z + cableLen / 2;
+      L.cableB.position.z = z + cableLen / 2;
     });
 
-    agvs.forEach((A, i) => {
-      const p = (t * 0.26 + A.seed) % (Math.PI * 2);
-      A.g.position.set(Math.sin(p) * 8.6, A.lane + Math.sin(p * 2 + i) * 0.5, 0);
-      A.g.rotation.z = Math.cos(p) * 0.06;
-      const lift = (Math.sin(p * 2 + 1) * 0.5 + 0.5) * 0.2;
-      A.deck.position.z = 0.28 + lift;
-      A.crate.position.z = 0.46 + lift;
+    agvs.forEach((A) => {
+      const u = ((time + A.phase) % CYCLE) / CYCLE;
+      const sx = A.station.x, sy = A.station.y;
+      let x, y, show = false;
+
+      if (u < 0.28) {
+        const k = smooth(seg(u, 0, 0.28));
+        x = A.drop.x + (sx - A.drop.x) * k;
+        y = A.drop.y + (sy - A.drop.y) * k;
+      } else if (u < 0.62) {
+        x = sx; y = sy;
+        show = u > 0.52;
+      } else if (u < 0.92) {
+        const k = smooth(seg(u, 0.62, 0.92));
+        x = sx + (A.drop.x - sx) * k;
+        y = sy + (A.drop.y - sy) * k;
+        show = u < 0.88;
+      } else {
+        x = A.drop.x; y = A.drop.y;
+      }
+
+      A.g.position.set(x, y, 0);
+      A.crate.visible = show;
+      A.deck.position.z = show ? 0.33 : 0.28;
     });
 
     applyCamera();
@@ -326,7 +400,9 @@
     setPaused(v) { paused = v; },
     setSpeed(v) { speed = v; },
     setOrbit(v) { autoOrbit = v; },
-    stats() { return { 货架: ROWS.length, 巷道: AISLES.length, 飞梯: lifts.length, 潜伏: agvs.length, 取货点: STATIONS.length }; }
+    stats() {
+      return { 货架: ROWS.length, 巷道: AISLES.length, 飞梯: lifts.length, 潜伏: agvs.length, 取货点: STATIONS.length };
+    }
   };
 
   const st = window.__ext.stats();
