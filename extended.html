@@ -4156,8 +4156,8 @@ window.__WORKER_GLB='data:model/gltf-binary;base64,Z2xURgIAAADAKwMApGIAAEpTT057I
   /* ---------- 取货点（每条巷道两端） ---------- */
   const STATIONS = [];
   AISLES.forEach((ay, i) => {
-    STATIONS.push({ x: -LEN / 2, y: ay, aisle: i });
-    STATIONS.push({ x: LEN / 2, y: ay, aisle: i });
+    STATIONS.push({ x: -3.4, y: ay, aisle: i });
+    STATIONS.push({ x: 3.4, y: ay, aisle: i });
   });
   const workerBody = new T.MeshStandardMaterial({ color: 0x3b5f8a, roughness: .85 });
   const workerVest = new T.MeshStandardMaterial({ color: 0xe8a33a, roughness: .8 });
@@ -4334,7 +4334,7 @@ window.__WORKER_GLB='data:model/gltf-binary;base64,Z2xURgIAAADAKwMApGIAAEpTT057I
       g: g, car: car, crate: crate, aisle: ay, cableA: cableA, cableB: cableB,
       phase: (i * CYCLE) / 4,
       pickX: (i % 2 ? 3.4 : -3.4),
-      handX: (i % 2 ? (LEN / 2 - 0.8) : -(LEN / 2 - 0.8)),
+      handX: (i % 2 ? 3.4 : -3.4),
       level: 4 + (i % 4) * 4
     });
   });
