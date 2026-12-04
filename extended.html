@@ -46,6 +46,8 @@
       <option value="2">2×</option>
       <option value="4">4×</option>
     </select>
+    <button class="btn on" id="btn-view1">整体布局</button>
+    <button class="btn" id="btn-view2">巷道视角</button>
     <button class="btn" id="btn-orbit">自动环绕</button>
     <span id="stat"></span>
   </div>
@@ -320,9 +322,9 @@
   }
 
   /* ---------- 相机 ---------- */
-  const camTarget = new T.Vector3(2.0, -1.35, 3.0);
-  let theta = -2.98, phi = 0.10, radius = 16.5;
-  let paused = false, speed = 1, autoOrbit = false;
+  const camTarget = new T.Vector3(0, -0.8, 4.2);
+  let theta = -2.28, phi = 0.66, radius = 31;
+  let paused = false, speed = 1, autoOrbit = true;
   let dragging = false, lastX = 0, lastY = 0;
 
   function applyCamera() {
@@ -439,6 +441,10 @@
   }
 
   window.__ext = {
+    setView(v) {
+      if (v === 'aisle') { camTarget.set(2.0, -1.35, 3.0); theta = -2.98; phi = 0.10; radius = 16.5; autoOrbit = false; }
+      else { camTarget.set(0, -0.8, 4.2); theta = -2.28; phi = 0.66; radius = 31; autoOrbit = true; }
+    },
     setPaused(v) { paused = v; },
     setSpeed(v) { speed = v; },
     setOrbit(v) { autoOrbit = v; },
@@ -467,6 +473,9 @@
     sp.onchange=function(){ window.__ext.setSpeed(parseFloat(sp.value)); };
     orb.onclick=function(){ orb.classList.toggle('on'); window.__ext.setOrbit(orb.classList.contains('on')); };
     orb.classList.add('on');
+    var v1=document.getElementById('btn-view1'), v2=document.getElementById('btn-view2');
+    v1.onclick=function(){ window.__ext.setView('overview'); v1.classList.add('on'); v2.classList.remove('on'); };
+    v2.onclick=function(){ window.__ext.setView('aisle'); v2.classList.add('on'); v1.classList.remove('on'); };
   })();
 </script>
 </body>
