@@ -3275,6 +3275,66 @@ const jobs = __D.jobs;
   add();
 })();
 &lt;/script&gt;
+
+&lt;script&gt;
+(function(){
+  function build(){
+    var root = document.getElementById(&#x27;flylift-3d&#x27;);
+    var kpi  = document.getElementById(&#x27;kpi-summary&#x27;);
+    if(!root || !kpi || document.getElementById(&#x27;two-col&#x27;)) return false;
+
+    var agv = document.querySelector(&#x27;section[aria-label=&quot;潜伏机器人在线调度&quot;]&#x27;);
+    var dec = document.querySelector(&#x27;section[aria-label=&quot;当前任务的调度决策&quot;]&#x27;);
+
+    var wrap = document.createElement(&#x27;div&#x27;);
+    wrap.id = &#x27;two-col&#x27;;
+    wrap.style.cssText = &#x27;display:grid;grid-template-columns:minmax(0,1fr) 430px;gap:18px;align-items:start;&#x27;;
+
+    var left  = document.createElement(&#x27;div&#x27;);
+    var right = document.createElement(&#x27;div&#x27;);
+    right.style.cssText = &#x27;position:sticky;top:8px;max-height:calc(100vh - 24px);overflow:auto;padding-right:4px;&#x27;;
+    wrap.appendChild(left); wrap.appendChild(right);
+
+    var moving = [kpi, agv, dec];
+    Array.prototype.slice.call(root.children).forEach(function(el){
+      if (el === wrap) return;
+      if (moving.indexOf(el) &gt;= 0) return;
+      left.appendChild(el);
+    });
+    moving.forEach(function(el){ if (el) right.appendChild(el); });
+    root.appendChild(wrap);
+    var sc = document.getElementById(&#x27;robot-scene&#x27;);
+    if (sc) sc.style.height = &#x27;560px&#x27;;
+    if (dec) dec.style.fontSize = &#x27;12.5px&#x27;;
+    var head = root.querySelector(&#x27;h1&#x27;);
+    if (head) head.style.fontSize = &#x27;calc(var(--font-size-base) * 1.25)&#x27;;
+
+    // KPI 卡片在窄列里改小一点
+    var grid = kpi.querySelector(&#x27;div&#x27;);
+    if (grid) {
+      grid.style.gridTemplateColumns = &#x27;repeat(auto-fit, minmax(104px, 1fr))&#x27;;
+      grid.style.gap = &#x27;8px&#x27;;
+    }
+    // 窄屏退回单栏
+    function fix(){
+      if (window.innerWidth &lt; 1180) {
+        wrap.style.gridTemplateColumns = &#x27;minmax(0,1fr)&#x27;;
+        right.style.position = &#x27;static&#x27;;
+        right.style.maxHeight = &#x27;none&#x27;;
+      } else {
+        wrap.style.gridTemplateColumns = &#x27;minmax(0,1fr) 430px&#x27;;
+        right.style.position = &#x27;sticky&#x27;;
+        right.style.maxHeight = &#x27;calc(100vh - 24px)&#x27;;
+      }
+    }
+    fix();
+    window.addEventListener(&#x27;resize&#x27;, fix);
+    return true;
+  }
+  var n = 0;
+  (function tick(){ if(!build() &amp;&amp; n++ &lt; 80) setTimeout(tick, 150); })();
+})();
+&lt;/script&gt;
 &lt;/body&gt;
 &lt;/html&gt;
 "></iframe>
