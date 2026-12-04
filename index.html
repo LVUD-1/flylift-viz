@@ -1927,7 +1927,7 @@ html&gt;body{padding:0}&lt;/style&gt;
     &lt;span class=&quot;viz-badge robot-tag&quot; id=&quot;tag-destination&quot;&gt;放箱点&lt;/span&gt;
     &lt;span class=&quot;viz-badge robot-tag&quot; id=&quot;tag-cache&quot; hidden&gt;&lt;/span&gt;
   &lt;/div&gt;
-  &lt;div class=&quot;viz-row text-small&quot; aria-label=&quot;颜色说明&quot;&gt;&lt;span class=&quot;viz-badge&quot; id=&quot;legend-fly&quot;&gt;蓝色·飞梯&lt;/span&gt;&lt;span class=&quot;viz-badge&quot; id=&quot;legend-agv&quot;&gt;绿色·潜伏（算法派单）&lt;/span&gt;&lt;span class=&quot;viz-badge&quot; id=&quot;legend-box&quot;&gt;橙色·搬运箱/占用&lt;/span&gt;&lt;span class=&quot;viz-badge&quot; id=&quot;legend-lock&quot;&gt;紫色竖标·缓存位锁定&lt;/span&gt;&lt;button class=&quot;btn&quot; id=&quot;lock-example&quot; type=&quot;button&quot;&gt;看紫色锁定&lt;/button&gt;&lt;span class=&quot;viz-badge&quot; id=&quot;legend-compare&quot; hidden&gt;红虚线·原单机即时最省候选&lt;/span&gt;&lt;span class=&quot;viz-badge&quot;&gt;灰色·初始库存&lt;/span&gt;&lt;/div&gt;
+  &lt;div class=&quot;viz-row text-small&quot; aria-label=&quot;颜色说明&quot;&gt;&lt;span class=&quot;viz-badge&quot; id=&quot;legend-fly&quot;&gt;银灰·飞梯&lt;/span&gt;&lt;span class=&quot;viz-badge&quot; id=&quot;legend-agv&quot;&gt;绿色·潜伏（算法派单）&lt;/span&gt;&lt;span class=&quot;viz-badge&quot; id=&quot;legend-box&quot;&gt;橙色·搬运箱/占用&lt;/span&gt;&lt;span class=&quot;viz-badge&quot; id=&quot;legend-lock&quot;&gt;紫色竖标·缓存位锁定&lt;/span&gt;&lt;button class=&quot;btn&quot; id=&quot;lock-example&quot; type=&quot;button&quot;&gt;看紫色锁定&lt;/button&gt;&lt;span class=&quot;viz-badge&quot; id=&quot;legend-compare&quot; hidden&gt;红虚线·原单机即时最省候选&lt;/span&gt;&lt;span class=&quot;viz-badge&quot;&gt;灰色·初始库存&lt;/span&gt;&lt;/div&gt;
   &lt;div class=&quot;viz-controls&quot;&gt;&lt;button class=&quot;btn&quot; id=&quot;robot-follow&quot; type=&quot;button&quot; aria-pressed=&quot;false&quot;&gt;锁定飞梯：关&lt;/button&gt;&lt;button class=&quot;btn&quot; id=&quot;robot-pan&quot; type=&quot;button&quot; aria-pressed=&quot;false&quot;&gt;拖动：旋转&lt;/button&gt;&lt;label for=&quot;robot-angle&quot;&gt;水平环绕 &lt;strong id=&quot;robot-degrees&quot; class=&quot;tabular-nums&quot;&gt;0° / 1080°&lt;/strong&gt;&lt;/label&gt;&lt;button class=&quot;btn&quot; id=&quot;robot-orbit&quot; type=&quot;button&quot; aria-pressed=&quot;false&quot;&gt;自动环绕三圈&lt;/button&gt;&lt;/div&gt;
   &lt;input class=&quot;form-range&quot; id=&quot;robot-angle&quot; type=&quot;range&quot; min=&quot;0&quot; max=&quot;1080&quot; value=&quot;0&quot; aria-label=&quot;水平旋转视角，最多1080度；拖动画面可继续旋转&quot;&gt;
   &lt;div class=&quot;text-small text-muted&quot;&gt;自由视角下，选择“拖动：平移”后拖动画面可移动观察点；滚轮缩放。点“锁定飞梯”可重新跟随机器人。&lt;/div&gt;
@@ -2285,19 +2285,34 @@ const jobs = __D.jobs;
   const flyById=new Map(jobs.map(j=&gt;[j.id,j]));
   const cacheIntervals=agvJobs.map(m=&gt;{const j=flyById.get(m.id);return {cache:m.cache,kind:m.kind,start:m.kind===&#x27;IN&#x27;?m.drop_done:j.f,end:m.kind===&#x27;IN&#x27;?j.b:m.pick_done,visualPickup:m.kind===&#x27;IN&#x27;?j.e+(j.b-j.e)*.4:m.arrive_pick,lockEnd:m.kind===&#x27;OUT&#x27;?j.f+40:0};});
   const robot=new T.Group();scene.add(robot);
-  box(robot,1.02,.86,.28,blue,0,0,.19);
-  box(robot,.24,.24,5.25,blue,0,0,2.73);
-  for(const yy of [-.34,.34]) for(const xx of [-.24,.24]) {
-    const wheel=new T.Mesh(new T.CylinderGeometry(.11,.11,.07,16),metal);
-    wheel.rotation.x=Math.PI/2;wheel.position.set(xx,yy,.12);robot.add(wheel);
+  /* ---- 参照 HIKROBOT 实机：黑底座 / 银色细立柱 / 白滑台 / 深灰夹爪 ---- */
+  const silver = mat(0xc8ced5), dark = mat(0x33383d), white = mat(0xe9ecf0),
+        accent = mat(0x2f6db3);
+  // 底座：黑色扁箱 + 侧向驱动
+  box(robot,1.12,.66,.34,dark,0,0,.19);
+  box(robot,.30,.26,.24,silver,0,-.06,.36);
+  // 立柱：细长银色 + 背面齿条
+  box(robot,.22,.20,5.25,silver,0,0,2.72);
+  box(robot,.05,.11,5.20,dark,.13,0,2.72);
+  // 行走轮
+  for(const yy of [-.22,.22]) for(const xx of [-.30,.30]) {
+    const wheel=new T.Mesh(new T.CylinderGeometry(.10,.10,.07,16),metal);
+    wheel.rotation.x=Math.PI/2;wheel.position.set(xx,yy,.10);robot.add(wheel);
   }
   const carriage=new T.Group();robot.add(carriage);
-  box(carriage,.88,.82,.30,blue,0,0,0);
-  box(carriage,.48,.33,.48,metal,-.14,-.28,.36);
-  const fork=box(carriage,.58,1.10,.08,metal,0,.49,-.10);
+  // 滑台：白色控制盒 + 蓝色标识条
+  box(carriage,.74,.62,.40,white,0,0,0);
+  box(carriage,.52,.03,.11,accent,0,.325,.02);
+  // 上方夹爪罩 + 相机
+  box(carriage,.56,.34,.20,dark,0,-.02,.34);
+  const camBox = box(carriage,.11,.11,.11,dark,.17,.22,.20);
+  // 下方抱夹
+  box(carriage,.50,.38,.16,dark,-.03,-.02,-.28);
+  // 取放臂
+  const fork=box(carriage,.56,1.02,.06,dark,0,.46,-.10);
   const carriedMat=mat(orange.color);
   carriedMat.depthTest=false;carriedMat.depthWrite=false;
-  const crate=box(carriage,.56,.52,.48,carriedMat,0,.40,.39);
+  const crate=box(carriage,.56,.52,.48,carriedMat,0,.40,.36);
   crate.renderOrder=20;
   const agv=new T.Group();scene.add(agv);
   box(agv,.95,.68,.18,green,0,0,.17);
