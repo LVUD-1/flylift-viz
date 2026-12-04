@@ -31,10 +31,42 @@
   .lg{display:inline-flex;align-items:center;gap:7px;padding:6px 11px;border-radius:9px;
     background:#fff;border:1px solid var(--line);}
   .dot{width:10px;height:10px;border-radius:3px;display:inline-block;}
+
+  /* 开场界面 */
+  #intro{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;
+    background:radial-gradient(1200px 700px at 50% 30%,#1b3a5c 0%,#0e1c2c 55%,#070d14 100%);
+    transition:opacity .9s ease, visibility .9s;}
+  #intro.gone{opacity:0;visibility:hidden;}
+  #intro::after{content:'';position:absolute;inset:0;
+    background:radial-gradient(600px 300px at 50% 60%,rgba(47,109,179,.28),transparent 70%);
+    animation:pulse 4s ease-in-out infinite;}
+  @keyframes pulse{0%,100%{opacity:.5}50%{opacity:1}}
+  .intro-card{position:relative;text-align:center;color:#eaf2fb;padding:0 24px;animation:rise .9s cubic-bezier(.2,.8,.25,1) both;}
+  @keyframes rise{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+  .intro-kicker{font-size:12.5px;letter-spacing:.42em;color:#7fb2e6;margin-bottom:18px;text-transform:uppercase;}
+  .intro-card h1{font-size:clamp(30px,4.4vw,54px);margin:0 0 16px;font-weight:700;letter-spacing:-.02em;
+    background:linear-gradient(92deg,#ffffff 0%,#bcd8f6 60%,#7fb2e6 100%);-webkit-background-clip:text;background-clip:text;color:transparent;}
+  .intro-card p{color:#9db4ca;font-size:14.5px;line-height:1.9;margin:0 0 34px;}
+  .intro-card p b{color:#dce9f7;font-weight:600;}
+  #enter{appearance:none;border:1px solid rgba(127,178,230,.55);background:rgba(47,109,179,.14);
+    color:#eaf2fb;font-size:15px;letter-spacing:.08em;padding:14px 46px;border-radius:999px;cursor:pointer;
+    transition:all .22s ease;backdrop-filter:blur(6px);}
+  #enter:hover{background:rgba(47,109,179,.4);border-color:#7fb2e6;box-shadow:0 0 32px rgba(47,109,179,.6);transform:translateY(-2px);}
+  .intro-foot{position:fixed;bottom:38px;left:0;right:0;text-align:center;color:#5d7a99;font-size:12px;letter-spacing:.2em;}
+  #status{font-size:12.5px;color:var(--muted);margin-top:10px;letter-spacing:.02em;min-height:18px;}
   .hint{color:var(--muted);font-size:12.5px;margin-top:10px;}
 </style>
 </head>
 <body>
+<div id="intro">
+  <div class="intro-card">
+    <div class="intro-kicker">JD · Carton-to-Person</div>
+    <h1>多巷道飞梯 · 数字孪生</h1>
+    <p><b>5</b> 条货架　<b>4</b> 条巷道　<b>4</b> 台飞梯　<b>6</b> 台潜伏机器人　<b>8</b> 个取货点</p>
+    <button id="enter">进入场景</button>
+    <div class="intro-foot">按任意键或点击进入</div>
+  </div>
+</div>
 <div class="wrap">
   <h1>多巷道飞梯与潜伏机器人 · 拓展场景</h1>
   <div class="sub">5 条并排货架、4 条巷道各一台飞梯机器人、多台潜伏机器人往返取货送货、端头设取货点</div>
@@ -60,6 +92,7 @@
     <span class="lg"><i class="dot" style="background:#e25507"></i>搬运中料箱</span>
     <span class="lg"><i class="dot" style="background:#dfe4ea"></i>取货点</span>
   </div>
+  <div id="status"></div>
   <div class="hint">键盘 W/A/S/D 平移 · Z 下降 / C 上升（Q/E 同） · 方向键转向 · +/- 远近 · 也可拖动旋转、滚轮缩放</div>
 </div>
 <script>
@@ -4272,10 +4305,46 @@ window.__WORKER_GLB='data:model/gltf-binary;base64,Z2xURgIAAADAKwMApGIAAEpTT057I
     });
   }
 
+  /* ---------- 货架/巷道编号牌 ---------- */
+  function labelSprite(text, size) {
+    const c = document.createElement('canvas');
+    const pad = 8;
+    c.width = 256; c.height = 96;
+    const g = c.getContext('2d');
+    g.fillStyle = 'rgba(255,255,255,0.92)';
+    g.beginPath();
+    g.roundRect(6, 18, 244, 60, 14);
+    g.fill();
+    g.strokeStyle = 'rgba(47,109,179,0.55)';
+    g.lineWidth = 3;
+    g.stroke();
+    g.fillStyle = '#2f6db3';
+    g.font = 'bold 46px Segoe UI, Microsoft YaHei';
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    g.fillText(text, 128, 49);
+    const tex = new T.CanvasTexture(c);
+    tex.anisotropy = 4;
+    const sp = new T.Sprite(new T.SpriteMaterial({ map: tex, transparent: true, depthWrite: false }));
+    sp.scale.set(size, size * 0.375, 1);
+    scene.add(sp);
+    return sp;
+  }
+
+  ROWS.forEach((ry, i) => {
+    const sp = labelSprite('R' + (i + 1), 3.2);
+    sp.position.set(-LEN / 2 - 2.2, ry, 1.0);
+  });
+  AISLES.forEach((ay, i) => {
+    const sp = labelSprite('A' + (i + 1), 2.6);
+    sp.position.set(LEN / 2 + 2.2, ay, 0.9);
+  });
+
   /* ---------- 相机 ---------- */
   const camTarget = new T.Vector3(-0.5, -1.2, 5.0);
   let theta = -1.95, phi = 0.44, radius = 33;
   let paused = false, speed = 1, autoOrbit = false;
+  let flying = false, flyT = 0;
   let dragging = false, lastX = 0, lastY = 0;
 
   function applyCamera() {
@@ -4322,6 +4391,7 @@ window.__WORKER_GLB='data:model/gltf-binary;base64,Z2xURgIAAADAKwMApGIAAEpTT057I
   /* ---------- 作业时序 ---------- */
   const clock = new T.Clock();
   let time = 0;
+  let statusT = 0;
   const smooth = (u) => u * u * (3 - 2 * u);
   const seg = (u, a, b) => Math.max(0, Math.min(1, (u - a) / (b - a)));
 
@@ -4428,11 +4498,26 @@ window.__WORKER_GLB='data:model/gltf-binary;base64,Z2xURgIAAADAKwMApGIAAEpTT057I
       w.armR.rotation.x = swing * 0.6;
     });
 
+    statusT += dt;
+    if (statusT > 0.35) {
+      statusT = 0;
+      const st = document.getElementById('status');
+      if (st) {
+        const parts = lifts.map((L, i) => {
+          const u = ((time + L.phase) % CYCLE) / CYCLE;
+          const act = u < 0.30 ? '取箱中' : u < 0.62 ? '运往取货点' : u < 0.78 ? '交货中' : '返回';
+          return `${i + 1}号飞梯 ${act}`;
+        });
+        st.textContent = parts.join('　·　');
+      }
+    }
+
     applyCamera();
     renderer.render(scene, camera);
   }
 
   window.__ext = {
+    flyIn() { flying = true; flyT = 0; radius = 108; phi = 0.95; theta = -3.35; camTarget.set(0, 4.0, 9.5); },
     setView(v) {
       if (v === 'aisle') { camTarget.set(2.0, -1.35, 3.0); theta = -2.98; phi = 0.10; radius = 16.5; autoOrbit = false; }
       else { camTarget.set(0, -0.8, 4.2); theta = -2.28; phi = 0.66; radius = 31; autoOrbit = true; }
@@ -4460,6 +4545,15 @@ window.__WORKER_GLB='data:model/gltf-binary;base64,Z2xURgIAAADAKwMApGIAAEpTT057I
     var play=document.getElementById('btn-play'), sp=document.getElementById('speed'),
         orb=document.getElementById('btn-orbit');
     var paused=false;
+    var intro=document.getElementById('intro');
+    function enter(){
+      if(!intro || intro.classList.contains('gone')) return;
+      intro.classList.add('gone');
+      if(window.__ext && window.__ext.flyIn) window.__ext.flyIn();
+    }
+    document.getElementById('enter').onclick=enter;
+    window.addEventListener('keydown', function(e){ if(e.key==='Enter'||e.key===' '||e.key==='Escape') enter(); });
+    setTimeout(enter, 12000);
     play.onclick=function(){ paused=!paused; play.textContent=paused?'播放':'暂停';
       play.classList.toggle('on',!paused); window.__ext.setPaused(paused); };
     sp.onchange=function(){ window.__ext.setSpeed(parseFloat(sp.value)); };
