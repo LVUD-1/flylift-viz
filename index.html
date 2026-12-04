@@ -4534,7 +4534,7 @@ const jobs = __D.jobs;
 
   scene.add(storedBoxes);
 
-  const boxMatrix=new T.Matrix4(),boxNeutral=new T.Color(color.metal).lerp(new T.Color(color.floor),.4),boxPlaced=orange.color.clone();
+  const boxMatrix=new T.Matrix4(),boxNeutral=new T.Color(0.945,0.948,0.955),boxPlaced=orange.color.clone();
 
   for (const railY of [-.28,.28]) box(scene,17.3,.04,.04,metal,8.58,railY,.02);
 
