@@ -3312,13 +3312,40 @@ const jobs = __D.jobs;
             purple:&#x27;rgb(146,79,247)&#x27; };
   var GRID = &#x27;rgba(26,28,31,0.07)&#x27;;
 
+  if (window.Chart){
+    Chart.defaults.font.family = &quot;-apple-system, &#x27;Segoe UI&#x27;, &#x27;Microsoft YaHei&#x27;, sans-serif&quot;;
+    Chart.defaults.font.size = 11;
+    Chart.defaults.color = &#x27;rgba(26,28,31,0.52)&#x27;;
+    Chart.defaults.animation.duration = 420;
+    Chart.defaults.animation.easing = &#x27;easeOutQuart&#x27;;
+    Chart.defaults.plugins.legend.labels.usePointStyle = true;
+    Chart.defaults.plugins.legend.labels.boxWidth = 7;
+    Chart.defaults.plugins.legend.labels.boxHeight = 7;
+    Chart.defaults.plugins.legend.labels.padding = 12;
+    Chart.defaults.plugins.legend.labels.color = &#x27;rgba(26,28,31,0.65)&#x27;;
+    Chart.defaults.plugins.tooltip.backgroundColor = &#x27;rgba(26,28,31,0.92)&#x27;;
+    Chart.defaults.plugins.tooltip.cornerRadius = 8;
+    Chart.defaults.plugins.tooltip.padding = 10;
+    Chart.defaults.plugins.tooltip.titleFont = { size: 12, weight: &#x27;600&#x27; };
+    Chart.defaults.plugins.tooltip.bodyFont = { size: 12 };
+    Chart.defaults.plugins.tooltip.displayColors = false;
+    Chart.defaults.elements.bar.borderRadius = 6;
+    Chart.defaults.elements.bar.borderSkipped = false;
+    Chart.defaults.elements.arc.borderWidth = 2;
+    Chart.defaults.elements.arc.borderColor = &#x27;#fff&#x27;;
+    Chart.defaults.elements.arc.spacing = 2;
+    Chart.defaults.elements.line.tension = 0.32;
+    Chart.defaults.elements.point.hitRadius = 12;
+  }
+
   function card(title, hpx){
     var w = document.createElement(&#x27;div&#x27;);
-    w.style.cssText = &#x27;border:1px solid var(--border);border-radius:10px;padding:8px 10px 6px;&#x27;
-      + &#x27;margin-bottom:10px;background:color-mix(in oklab, var(--foreground) 2%, transparent)&#x27;;
+    w.style.cssText = &#x27;border:1px solid var(--border);border-radius:12px;padding:9px 11px 7px;&#x27;
+      + &#x27;margin-bottom:10px;background:#fff;box-shadow:0 1px 2px rgba(26,28,31,.04),0 4px 12px rgba(26,28,31,.03)&#x27;;
     var t = document.createElement(&#x27;div&#x27;);
     t.textContent = title;
-    t.style.cssText = &#x27;font-size:calc(var(--font-size-base) * .78);color:var(--muted-foreground);margin-bottom:5px&#x27;;
+    t.style.cssText = &#x27;font-size:calc(var(--font-size-base) * .78);color:var(--muted-foreground);&#x27;
+      + &#x27;margin-bottom:5px;padding-left:7px;border-left:3px solid rgb(51,156,255);line-height:1.25&#x27;;
     var c = document.createElement(&#x27;div&#x27;);
     c.style.cssText = &#x27;position:relative;height:&#x27; + hpx + &#x27;px&#x27;;
     var cv = document.createElement(&#x27;canvas&#x27;); c.appendChild(cv);
@@ -3399,7 +3426,7 @@ const jobs = __D.jobs;
     var curCh = new Chart(cur.canvas, {
       type:&#x27;doughnut&#x27;,
       data:{ labels:[&#x27;本单&#x27;,&#x27;剩余&#x27;], datasets:[{ data:[0,1], backgroundColor:[C.orange,&#x27;rgba(26,28,31,0.08)&#x27;], borderWidth:0 }] },
-      options:{ responsive:true, maintainAspectRatio:false, cutout:&#x27;70%&#x27;, animation:false, plugins:{legend:{display:false}} }
+      options:{ responsive:true, maintainAspectRatio:false, cutout:&#x27;76%&#x27;, animation:false, plugins:{legend:{display:false}} }
     });
     var curTxt = centerText(cur.holder, &#x27;0%&#x27;);
     row0.appendChild(cur.box);
@@ -3408,7 +3435,7 @@ const jobs = __D.jobs;
     var gauge = new Chart(g.canvas, {
       type:&#x27;doughnut&#x27;,
       data:{ labels:[&#x27;已完成&#x27;,&#x27;未完成&#x27;], datasets:[{ data:[0,n], backgroundColor:[C.blue,&#x27;rgba(26,28,31,0.08)&#x27;], borderWidth:0 }] },
-      options:{ responsive:true, maintainAspectRatio:false, cutout:&#x27;70%&#x27;, animation:false, plugins:{legend:{display:false}} }
+      options:{ responsive:true, maintainAspectRatio:false, cutout:&#x27;76%&#x27;, animation:false, plugins:{legend:{display:false}} }
     });
     var gTxt = centerText(g.holder, &#x27;全程&#x27;);
     gTxt.style.fontSize = &#x27;calc(var(--font-size-base) * .92)&#x27;;
@@ -3421,7 +3448,7 @@ const jobs = __D.jobs;
       type:&#x27;doughnut&#x27;,
       data:{ labels:[&#x27;入库&#x27;,&#x27;出库&#x27;,&#x27;移库&#x27;],
         datasets:[{ data:[0,0,0], backgroundColor:[C.green,C.orange,C.purple], borderWidth:0 }] },
-      options:{ responsive:true, maintainAspectRatio:false, cutout:&#x27;55%&#x27;, animation:{duration:250},
+      options:{ responsive:true, maintainAspectRatio:false, cutout:&#x27;62%&#x27;, animation:{duration:250},
         plugins:{ legend:{ position:&#x27;right&#x27;, labels:{ boxWidth:10, font:{size:10} } } } }
     });
     sec.appendChild(k2.box);
@@ -3432,11 +3459,11 @@ const jobs = __D.jobs;
     var b1 = card(&#x27;等待时间分布（单）&#x27;, 150);
     var hist = new Chart(b1.canvas, {
       type:&#x27;bar&#x27;,
-      data:{ labels:labels, datasets:[{ data:new Array(7).fill(0), backgroundColor:C.blue, borderRadius:3 }] },
+      data:{ labels:labels, datasets:[{ data:new Array(7).fill(0), backgroundColor:C.blue, borderRadius:6, maxBarThickness:30 }] },
       options:{ responsive:true, maintainAspectRatio:false, animation:{duration:250},
         plugins:{ legend:{display:false} },
-        scales:{ x:{ ticks:{font:{size:10}}, grid:{display:false} },
-                 y:{ beginAtZero:true, ticks:{font:{size:10}, precision:0}, grid:{color:GRID} } } }
+        scales:{ x:{ ticks:{font:{size:10}}, grid:{display:false, drawTicks:false} },
+                 y:{ beginAtZero:true, ticks:{font:{size:10}, precision:0}, grid:{color:GRID, drawTicks:false, borderDash:[3,3]} } } }
     });
     sec.appendChild(b1.box);
 
@@ -3450,8 +3477,8 @@ const jobs = __D.jobs;
           backgroundColor:C.orange, borderWidth:2, pointRadius:2, order:1 } ]},
       options:{ responsive:true, maintainAspectRatio:false, animation:{duration:250},
         plugins:{ legend:{ labels:{ boxWidth:10, font:{size:10} } } },
-        scales:{ x:{ ticks:{font:{size:10}}, grid:{display:false} },
-                 y:{ beginAtZero:true, ticks:{font:{size:9}}, grid:{color:GRID} } } }
+        scales:{ x:{ ticks:{font:{size:10}}, grid:{display:false, drawTicks:false} },
+                 y:{ beginAtZero:true, ticks:{font:{size:9}}, grid:{color:GRID, drawTicks:false, borderDash:[3,3]} } } }
     });
     sec.appendChild(b4.box);
 
@@ -3475,8 +3502,8 @@ const jobs = __D.jobs;
       options:{ responsive:true, maintainAspectRatio:false, animation:false,
         plugins:{ legend:{ labels:{ boxWidth:10, font:{size:10} } } },
         scales:{ x:{ type:&#x27;linear&#x27;, min:0, max:n, ticks:{ font:{size:9}, maxTicksLimit:6,
-                     callback:function(v){ return &#x27;#&#x27; + Math.round(v); } }, grid:{display:false} },
-                 y:{ beginAtZero:true, ticks:{font:{size:10}}, grid:{color:GRID},
+                     callback:function(v){ return &#x27;#&#x27; + Math.round(v); } }, grid:{display:false, drawTicks:false} },
+                 y:{ beginAtZero:true, ticks:{font:{size:10}}, grid:{color:GRID, drawTicks:false, borderDash:[3,3]},
                      title:{ display:true, text:&#x27;km&#x27;, font:{size:9} } } } }
     });
     leftSec.appendChild(cu.box);
@@ -3487,11 +3514,11 @@ const jobs = __D.jobs;
       data:{ labels:[&#x27;P50&#x27;,&#x27;P90&#x27;,&#x27;P95&#x27;,&#x27;P99&#x27;,&#x27;最大&#x27;],
         datasets:[{ data:[0,0,0,0,0],
           backgroundColor:[&#x27;rgba(51,156,255,.55)&#x27;,&#x27;rgba(51,156,255,.7)&#x27;,&#x27;rgb(51,156,255)&#x27;,&#x27;rgb(146,79,247)&#x27;,&#x27;rgb(226,85,7)&#x27;],
-          borderRadius:3 }] },
+          borderRadius:6, maxBarThickness:30 }] },
       options:{ indexAxis:&#x27;y&#x27;, responsive:true, maintainAspectRatio:false, animation:{duration:250},
         plugins:{ legend:{display:false} },
-        scales:{ x:{ beginAtZero:true, ticks:{font:{size:10}}, grid:{color:GRID} },
-                 y:{ ticks:{font:{size:10}}, grid:{display:false} } } }
+        scales:{ x:{ beginAtZero:true, ticks:{font:{size:10}}, grid:{color:GRID, drawTicks:false, borderDash:[3,3]} },
+                 y:{ ticks:{font:{size:10}}, grid:{display:false, drawTicks:false} } } }
     });
     leftSec.appendChild(qc.box);
     left.appendChild(leftSec);
@@ -3568,6 +3595,36 @@ const jobs = __D.jobs;
       setTimeout(tick, 80);
     }
     tick();
+
+    /* 渐变填充 */
+    setTimeout(function(){
+      function vg(ch, from, to){
+        var hh = ch.height || 150;
+        var g = ch.ctx.createLinearGradient(0, 0, 0, hh);
+        g.addColorStop(0, from); g.addColorStop(1, to); return g;
+      }
+      function hg(ch, from, to){
+        var ww = ch.width || 300;
+        var g = ch.ctx.createLinearGradient(0, 0, ww, 0);
+        g.addColorStop(0, from); g.addColorStop(1, to); return g;
+      }
+      try{
+        hist.data.datasets[0].backgroundColor = vg(hist, &#x27;rgba(51,156,255,1)&#x27;, &#x27;rgba(51,156,255,0.38)&#x27;);
+        hist.update(&#x27;none&#x27;);
+        prio.data.datasets[0].backgroundColor = vg(prio, &#x27;rgba(0,162,64,0.9)&#x27;, &#x27;rgba(0,162,64,0.32)&#x27;);
+        prio.update(&#x27;none&#x27;);
+        q.data.datasets[0].backgroundColor = [
+          hg(q,&#x27;rgba(51,156,255,0.35)&#x27;,&#x27;rgba(51,156,255,0.95)&#x27;),
+          hg(q,&#x27;rgba(51,156,255,0.4)&#x27;,&#x27;rgba(51,156,255,1)&#x27;),
+          hg(q,&#x27;rgba(51,156,255,0.5)&#x27;,&#x27;rgb(51,156,255)&#x27;),
+          hg(q,&#x27;rgba(146,79,247,0.35)&#x27;,&#x27;rgb(146,79,247)&#x27;),
+          hg(q,&#x27;rgba(226,85,7,0.35)&#x27;,&#x27;rgb(226,85,7)&#x27;)
+        ];
+        q.update(&#x27;none&#x27;);
+        cum.data.datasets[0].backgroundColor = vg(cum, &#x27;rgba(51,156,255,0.28)&#x27;, &#x27;rgba(51,156,255,0.02)&#x27;);
+        cum.update(&#x27;none&#x27;);
+      }catch(e){}
+    }, 500);
 
     var sc = document.getElementById(&#x27;robot-scene&#x27;);
     function fit(){
