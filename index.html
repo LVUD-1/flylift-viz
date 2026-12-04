@@ -4621,7 +4621,7 @@ const jobs = __D.jobs;
 
   const cacheIntervals=agvJobs.map(m=>{const j=flyById.get(m.id);return {cache:m.cache,kind:m.kind,start:m.kind==='IN'?m.drop_done:j.f,end:m.kind==='IN'?j.b:m.pick_done,visualPickup:m.kind==='IN'?j.e+(j.b-j.e)*.4:m.arrive_pick,lockEnd:m.kind==='OUT'?j.f+40:0};});
 
-  const robot=new T.Group();scene.add(robot);
+  const robot=new T.Group();scene.add(robot);robot.position.y=-1.56;
 
   /* ==== 依视频外形：银色铝型材立柱 + 柱身黑色控制盒 + 黑色载货台 ==== */
   const frame = metal;          // 型材：金属灰
