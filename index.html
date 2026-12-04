@@ -4562,64 +4562,46 @@ const jobs = __D.jobs;
 
   const cacheIntervals=agvJobs.map(m=>{const j=flyById.get(m.id);return {cache:m.cache,kind:m.kind,start:m.kind==='IN'?m.drop_done:j.f,end:m.kind==='IN'?j.b:m.pick_done,visualPickup:m.kind==='IN'?j.e+(j.b-j.e)*.4:m.arrive_pick,lockEnd:m.kind==='OUT'?j.f+40:0};});
 
-  const robot=new T.Group();scene.add(robot);robot.position.y=-1.55;
+  const robot=new T.Group();scene.add(robot);robot.position.y=-1.45;
 
-  /* ---- 参照 HIKROBOT 实机：黑底座 / 银色细立柱 / 白滑台 / 深灰夹爪 ---- */
+  /* ==== 依视频外形：银色铝型材立柱 + 柱身黑色控制盒 + 黑色载货台 ==== */
+  const frame = metal;          // 型材：金属灰
+  const boxBlk = blue;          // 控制盒/载货台：主题蓝
+  const lens = mat(0x2ecc71);   // 绿灯带
+  const redBtn = mat(0xd93b30); // 急停
 
-  const silver = blue, dark = blue, white = blue,
+  // 立柱：方形型材（带背面槽）
+  box(robot,.17,.17,5.20,frame,0,0,2.62);
+  box(robot,.05,.03,5.10,mat(0x8d939a),0,.085,2.62);
 
-        accent = blue;
-
-  // 底座：黑色扁箱 + 侧向驱动
-
-  box(robot,1.12,.66,.34,dark,0,0,.19);
-
-  box(robot,.30,.26,.24,silver,0,-.06,.36);
-
-  // 立柱：细长银色 + 背面齿条
-
-  box(robot,.34,.12,5.25,silver,0,0,2.72);
-
-  box(robot,.06,.03,5.20,dark,0,.075,2.72);
-
-  // 行走轮
-
-  for(const yy of [-.22,.22]) for(const xx of [-.30,.30]) {
-
-    const wheel=new T.Mesh(new T.CylinderGeometry(.10,.10,.07,16),metal);
-
-    wheel.rotation.x=Math.PI/2;wheel.position.set(xx,yy,.10);robot.add(wheel);
-
+  // 底部驱动座
+  box(robot,.52,.44,.22,boxBlk,0,0,.13);
+  for(const yy of [-.15,.15]) for(const xx of [-.18,.18]) {
+    const wheel=new T.Mesh(new T.CylinderGeometry(.08,.08,.06,14),metal);
+    wheel.rotation.x=Math.PI/2;wheel.position.set(xx,yy,.08);robot.add(wheel);
   }
 
   const carriage=new T.Group();robot.add(carriage);
 
-  // 滑台：白色控制盒 + 蓝色标识条
+  // 柱身控制盒（中部）：主机箱 + 绿灯带 + 急停
+  box(carriage,.30,.17,.78,boxBlk,0,.02,1.95);
+  box(carriage,.14,.02,.04,lens,0,.105,2.18);
+  const eStop=new T.Mesh(new T.CylinderGeometry(.035,.035,.03,14),redBtn);
+  eStop.rotation.x=Math.PI/2;eStop.position.set(0,.115,1.62);carriage.add(eStop);
+  // 下部小盒
+  box(carriage,.24,.14,.34,boxBlk,0,.01,1.28);
 
-  box(carriage,.80,.26,.46,white,0,0,0);
+  // 载货台：黑色平台 + 侧挡边（料箱坐在台上）
+  box(carriage,.72,.54,.10,boxBlk,0,0,-.02);
+  box(carriage,.72,.05,.16,boxBlk,0,.25,-.02);
+  box(carriage,.72,.05,.16,boxBlk,0,-.25,-.02);
+  box(carriage,.05,.54,.16,boxBlk,.34,0,-.02);
+  box(carriage,.05,.54,.16,boxBlk,-.34,0,-.02);
 
-  box(carriage,.60,.03,.09,accent,0,.145,.02);
-
-  // 上方夹爪罩 + 相机
-
-  box(carriage,.64,.24,.16,dark,0,0,.30);
-
-  const camBox = box(carriage,.11,.11,.11,dark,.22,.14,.18);
-
-  // 下方抱夹
-
-  box(carriage,.60,.24,.14,dark,0,0,-.30);
-
-  // 取放臂
-
-  const fork=box(carriage,.56,1.02,.06,dark,0,.46,-.10);
-
+  const fork=box(carriage,.72,.54,.06,boxBlk,0,0,.06);
   const carriedMat=mat(orange.color);
-
   carriedMat.depthTest=false;carriedMat.depthWrite=false;
-
-  const crate=box(carriage,.56,.52,.48,carriedMat,0,.40,.36);
-
+  const crate=box(carriage,.58,.50,.44,carriedMat,0,0,.34);
   crate.renderOrder=20;
 
   const agv=new T.Group();scene.add(agv);
