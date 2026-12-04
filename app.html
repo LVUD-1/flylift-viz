@@ -118,7 +118,7 @@ html,body{margin:0;height:100%;background:#000;font-family:"Geist Mono:SemiBold"
     </div>
     <span class="hint" id="hint">单巷道 · 1 台飞梯 · 2 台潜伏机器人</span>
   </div>
-  <div class="frame"><iframe id="f" src="./viz.html" title="飞梯调度可视化"></iframe></div>
+  <div class="frame"><iframe id="f" data-src="./viz.html" title="飞梯调度可视化"></iframe></div>
 </div>
 
 <script>
@@ -147,6 +147,7 @@ html,body{margin:0;height:100%;background:#000;font-family:"Geist Mono:SemiBold"
 
   function openApp() {
     cover.classList.add('gone');
+    if (!f.getAttribute('src')) f.setAttribute('src', f.getAttribute('data-src') || './viz.html');
     app.classList.add('on');
     setTimeout(function () { f.classList.add('ready'); }, 80);
   }
@@ -163,6 +164,7 @@ html,body{margin:0;height:100%;background:#000;font-family:"Geist Mono:SemiBold"
     f.classList.remove('ready');
     var next = one ? SRC.one : SRC.many;
     if (f.getAttribute('src') !== next) f.setAttribute('src', next);
+    f.setAttribute('data-src', next);
     setTimeout(function () { f.classList.add('ready'); }, 120);
   }
   b1.onclick = function () { setMode('one'); };
