@@ -4562,7 +4562,7 @@ const jobs = __D.jobs;
 
   const cacheIntervals=agvJobs.map(m=>{const j=flyById.get(m.id);return {cache:m.cache,kind:m.kind,start:m.kind==='IN'?m.drop_done:j.f,end:m.kind==='IN'?j.b:m.pick_done,visualPickup:m.kind==='IN'?j.e+(j.b-j.e)*.4:m.arrive_pick,lockEnd:m.kind==='OUT'?j.f+40:0};});
 
-  const robot=new T.Group();scene.add(robot);
+  const robot=new T.Group();scene.add(robot);robot.position.y=-1.55;
 
   /* ---- 参照 HIKROBOT 实机：黑底座 / 银色细立柱 / 白滑台 / 深灰夹爪 ---- */
 
@@ -4578,9 +4578,9 @@ const jobs = __D.jobs;
 
   // 立柱：细长银色 + 背面齿条
 
-  box(robot,.22,.20,5.25,silver,0,0,2.72);
+  box(robot,.34,.12,5.25,silver,0,0,2.72);
 
-  box(robot,.05,.11,5.20,dark,.13,0,2.72);
+  box(robot,.06,.03,5.20,dark,0,.075,2.72);
 
   // 行走轮
 
@@ -4596,19 +4596,19 @@ const jobs = __D.jobs;
 
   // 滑台：白色控制盒 + 蓝色标识条
 
-  box(carriage,.74,.62,.40,white,0,0,0);
+  box(carriage,.80,.26,.46,white,0,0,0);
 
-  box(carriage,.52,.03,.11,accent,0,.325,.02);
+  box(carriage,.60,.03,.09,accent,0,.145,.02);
 
   // 上方夹爪罩 + 相机
 
-  box(carriage,.56,.34,.20,dark,0,-.02,.34);
+  box(carriage,.64,.24,.16,dark,0,0,.30);
 
-  const camBox = box(carriage,.11,.11,.11,dark,.17,.22,.20);
+  const camBox = box(carriage,.11,.11,.11,dark,.22,.14,.18);
 
   // 下方抱夹
 
-  box(carriage,.50,.38,.16,dark,-.03,-.02,-.28);
+  box(carriage,.60,.24,.14,dark,0,0,-.30);
 
   // 取放臂
 
