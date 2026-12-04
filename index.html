@@ -4603,15 +4603,15 @@ const jobs = __D.jobs;
 
     const x=(4*k+j-.5)*.44;
 
-    const slot=box(scene,.28,.32,.12,metal,x,-2.62,.07);
+    const slot=box(scene,.30,.34,.68,metal,x,-2.62,.36);
 
     caches.push(slot);
 
-    const beacon=box(scene,.24,.24,1.0,lockMat,x,slot.position.y,.64);
+    const beacon=box(scene,.24,.24,1.0,lockMat,x,slot.position.y,1.02);
 
     beacon.visible=false;lockBeacons.push(beacon);
 
-    const stored=box(scene,.58,.48,.38,crateMat,x,slot.position.y,.28);
+    const stored=box(scene,.52,.44,.30,crateMat,x,slot.position.y,.86);
 
     stored.visible=false;cacheCrates.push(stored);
 
@@ -4953,15 +4953,15 @@ const jobs = __D.jobs;
 
       if(now<m.arrive_pick) {agvX=lerp(m.start_x,m.pickup_x,ease(clamp((now-m.depart)/(m.arrive_pick-m.depart||1),0,1)));agvStage=`#${m.id} 空驶去取箱`;}
 
-      else if(now<m.pick_done) {agvX=m.pickup_x;const u=clamp((now-m.arrive_pick)/(m.pick_done-m.arrive_pick),0,1);agvLiftHeight=.22*u;agvCrate.position.set(agvX,lerp(m.kind==='IN'?-0.72:-2.06,-0.72,u),lerp(.30,.78,u));agvStage=`#${m.id} 取箱`;}
+      else if(now<m.pick_done) {agvX=m.pickup_x;const u=clamp((now-m.arrive_pick)/(m.pick_done-m.arrive_pick),0,1);agvLiftHeight=.22*u;agvCrate.position.set(agvX,-2.32,lerp(.30,.78,u));agvStage=`#${m.id} 取箱`;}
 
-      else if(now<m.arrive_drop) {agvX=lerp(m.pickup_x,m.drop_x,ease(clamp((now-m.pick_done)/(m.arrive_drop-m.pick_done||1),0,1)));agvLiftHeight=.22;agvCrate.position.set(agvX,-0.72,.78);agvStage=`#${m.id} 载箱行驶`;}
+      else if(now<m.arrive_drop) {agvX=lerp(m.pickup_x,m.drop_x,ease(clamp((now-m.pick_done)/(m.arrive_drop-m.pick_done||1),0,1)));agvLiftHeight=.22;agvCrate.position.set(agvX,-2.32,.78);agvStage=`#${m.id} 载箱行驶`;}
 
-      else {agvX=m.drop_x;const u=clamp((now-m.arrive_drop)/(m.drop_done-m.arrive_drop),0,1);agvLiftHeight=.22*(1-u);agvCrate.position.set(agvX,lerp(-0.72,m.kind==='IN'?-2.06:-0.72,u),lerp(.78,.30,u));agvStage=`#${m.id} 放箱`;}
+      else {agvX=m.drop_x;const u=clamp((now-m.arrive_drop)/(m.drop_done-m.arrive_drop),0,1);agvLiftHeight=.22*(1-u);agvCrate.position.set(agvX,-2.32,lerp(.78,.30,u));agvStage=`#${m.id} 放箱`;}
 
     }
 
-    agv.position.set(agvX,-0.72,0);
+    agv.position.set(agvX,-2.32,0);
 
     agvLift.position.z=.31+agvLiftHeight;
 
