@@ -142,7 +142,7 @@
   };
 
   /* ---------- 仓库 ---------- */
-  const WH_X = 26, WH_Y = 20, WALL_H = 6.4;
+  const WH_X = 26, WH_Y = 20, WALL_H = 12.8;
   const floor = new T.Mesh(new T.PlaneGeometry(WH_X, WH_Y), M.floor);
   floor.receiveShadow = true;
   scene.add(floor);
@@ -155,14 +155,14 @@
   box(WH_X, 0.2, WALL_H, M.wall, 0, WH_Y / 2, WALL_H / 2);
   box(0.2, WH_Y, WALL_H, M.wall, -WH_X / 2, 0, WALL_H / 2);
   box(0.2, WH_Y, WALL_H, M.wall, WH_X / 2, 0, WALL_H / 2);
-  for (const yy of [-6, 0, 6]) box(WH_X - 2, 0.30, 0.10, M.lamp, 0, yy, WALL_H - 0.25);
+  for (const yy of [-6, 0, 6]) box(WH_X - 2, 0.30, 0.10, M.lamp, 0, yy, WALL_H - 0.30);
 
   /* ---------- 5 条货架，窄巷道 ---------- */
-  const DEPTH = 1.05, AISLE = 1.45;
+  const DEPTH = 1.05, AISLE = 0.90;   // 京东公布：巷道间距 900 mm
   const STEP = DEPTH + AISLE;
   const ROWS = [-2 * STEP, -STEP, 0, STEP, 2 * STEP];
   const AISLES = ROWS.slice(0, -1).map((r, i) => (r + ROWS[i + 1]) / 2);
-  const LEN = 18, LEVELS = 10, LV0 = 0.55, LVD = 0.44;
+  const LEN = 18, LEVELS = 20, LV0 = 0.45, LVD = 0.56;
 
   const toteGeo = new T.BoxGeometry(0.40, 0.62, 0.30);
   const totes = new T.InstancedMesh(toteGeo, M.tote, 3000);
@@ -192,7 +192,7 @@
   totes.count = n;
 
   /* ---------- 巷道承重横梁（飞梯挂在上面跑） ---------- */
-  const RAIL_Z = 4.85;
+  const RAIL_Z = 12.1;
   AISLES.forEach((ay) => {
     for (const dy of [-0.62, 0.62]) {
       box(LEN, 0.09, 0.11, M.lug, 0, ay + dy, RAIL_Z);
@@ -294,7 +294,7 @@
       phase: (i * CYCLE) / 4,
       pickX: (i % 2 ? 3.4 : -3.4),
       handX: (i % 2 ? 9.2 : -9.2),
-      level: 2 + (i % 4) * 2
+      level: 4 + (i % 4) * 4
     });
   });
 
@@ -320,9 +320,9 @@
   }
 
   /* ---------- 相机 ---------- */
-  const camTarget = new T.Vector3(0, -3.7, 2.2);
-  let theta = -2.20, phi = 0.40, radius = 20;
-  let paused = false, speed = 1, autoOrbit = true;
+  const camTarget = new T.Vector3(2.0, -1.35, 3.0);
+  let theta = -2.98, phi = 0.10, radius = 16.5;
+  let paused = false, speed = 1, autoOrbit = false;
   let dragging = false, lastX = 0, lastY = 0;
 
   function applyCamera() {
@@ -372,8 +372,8 @@
     lifts.forEach((L) => {
       const u = ((time + L.phase) % CYCLE) / CYCLE;
       const zLevel = LV0 + L.level * LVD;
-      const zTop = RAIL_Z - 0.75;
-      const zHand = 0.95;
+      const zTop = RAIL_Z - 1.35;
+      const zHand = 1.05;
       let x, z, show = false;
 
       if (u < 0.16) {                       // 停在自己货位
