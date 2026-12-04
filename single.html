@@ -44,7 +44,7 @@ button:hover{background:rgba(120,175,255,.18);border-color:rgba(200,225,255,.85)
 </style>
 </head>
 <body>
-<iframe id="f" data-src="./viz.html" title="单台飞梯可视化"></iframe>
+<iframe id="f" title="单台飞梯可视化"></iframe>
 
 <div id="cover">
   <div class="nav"><b>WAREHOUSE</b> —</div>
@@ -60,10 +60,10 @@ button:hover{background:rgba(120,175,255,.18);border-color:rgba(200,225,255,.85)
 (function () {
   var f = document.getElementById('f');
   var cover = document.getElementById('cover');
-  f.setAttribute('src', f.getAttribute('data-src'));
   document.getElementById('enter').addEventListener('click', function () {
     cover.classList.add('gone');
     document.body.classList.add('lit');
+    f.setAttribute('src', './viz.html');
   });
 })();
 </script>
