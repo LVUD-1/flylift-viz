@@ -4333,7 +4333,7 @@ window.__WORKER_GLB='data:model/gltf-binary;base64,Z2xURgIAAADAKwMApGIAAEpTT057I
       g: g, car: car, crate: crate, aisle: ay, cableA: cableA, cableB: cableB,
       phase: (i * CYCLE) / 4,
       pickX: (i % 2 ? 3.4 : -3.4),
-      handX: (i % 2 ? LEN / 2 : -LEN / 2),
+      handX: (i % 2 ? (LEN / 2 - 0.8) : -(LEN / 2 - 0.8)),
       level: 4 + (i % 4) * 4
     });
   });
