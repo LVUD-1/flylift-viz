@@ -4569,21 +4569,36 @@ const jobs = __D.jobs;
 
   const rackMat=mat(color.metal,.25),shelfMat=mat(color.metal,.04);
 
+  const RACK_N=5, RACK_LEN=2.95, RACK_GAP=0.62;
+  const rackStart=function(b){ return b*(RACK_LEN+RACK_GAP); };
+  const rackCenter=function(b){ return rackStart(b)+RACK_LEN/2; };
+  const inRackGap=function(x){
+    for(let b=0;b<RACK_N;b++){
+      const x0=rackStart(b), x1=x0+RACK_LEN;
+      if(x>x0+0.06 && x<x1-0.06) return false;
+    }
+    return true;
+  };
   for(const side of [-1,1]) {
 
     for(let lev=0;lev<=15;lev++) {
 
       const z=lev*.34;
 
-      box(scene,17.3,.52,.025,shelfMat,8.58,side*2.05,z-.04);
+      for(let b=0;b<RACK_N;b++){
 
-      if(lev%3===0) for(const depth of [1.78,2.32]) box(scene,17.3,.045,.045,rackMat,8.58,side*depth,z);
+        const bx=rackCenter(b);
+
+        box(scene,RACK_LEN,.52,.025,shelfMat,bx,side*2.05,z-.04);
+
+        if(lev%3===0) for(const depth of [1.78,2.32]) box(scene,RACK_LEN,.045,.045,rackMat,bx,side*depth,z);
+
+      }
 
     }
 
-    for(let col=0;col<=40;col+=8) for(const depth of [1.78,2.32])
-
-      box(scene,.045,.045,5.35,rackMat,col*.429,side*depth,2.67);
+    for(let b=0;b<=RACK_N;b++) for(const depth of [1.78,2.32])
+      box(scene,.06,.045,5.35,rackMat,rackStart(b),side*depth,2.67);
 
   }
 
@@ -4804,6 +4819,8 @@ const jobs = __D.jobs;
     let count=0;
 
     function put(x,y,z,shade) {
+
+      if(inRackGap(x)) return;
 
       boxMatrix.makeTranslation(x,y,z);
 
