@@ -69,28 +69,54 @@
     font-family:'JetBrains Mono',Consolas,monospace;font-size:10px;letter-spacing:.3em;
     color:#5d7ba6;text-transform:uppercase;opacity:0;animation:fin 1s 1s forwards;}
   .hint{color:var(--muted);font-size:12.5px;margin-top:10px;}
+
+  /* ===== 画廊式开场 ===== */
+  body.intro-mode{overflow:hidden;}
+  body.intro-mode .wrap > h1, body.intro-mode .wrap > .sub,
+  body.intro-mode .wrap > .bar, body.intro-mode .wrap > .legend,
+  body.intro-mode .wrap > .hint, body.intro-mode #status{opacity:0;visibility:hidden;}
+  body.intro-mode #scene{position:fixed;left:50%;top:46%;transform:translate(-50%,-50%);
+    width:min(1080px,74vw);height:min(560px,52vh);margin:0;z-index:5;
+    border-radius:18px;border:1px solid rgba(180,210,255,.22);
+    box-shadow:0 40px 120px rgba(0,0,0,.72),0 0 0 1px rgba(255,255,255,.05) inset,
+               0 0 90px rgba(70,130,220,.20);
+    transition:all .9s cubic-bezier(.16,1,.3,1);}
+  body:not(.intro-mode) #scene{transition:all .9s cubic-bezier(.16,1,.3,1);}
+  #cover{position:fixed;inset:0;z-index:6;pointer-events:none;color:#e7eefb;
+    font-family:'JetBrains Mono',Consolas,monospace;}
+  #cover .film{position:absolute;inset:0;
+    background:repeating-linear-gradient(180deg,rgba(255,255,255,.028) 0 1px,transparent 1px 3px),
+               radial-gradient(120% 90% at 50% 42%,rgba(4,7,12,.42) 0%,rgba(3,5,9,.86) 62%,rgba(2,4,7,.96) 100%);
+    opacity:1;transition:opacity .8s ease;}
+  #cover .nav{position:absolute;top:34px;right:44px;font-size:11px;letter-spacing:.34em;
+    text-transform:uppercase;color:#9fb6d4;}
+  #cover .nav b{color:#e7eefb;font-weight:500;}
+  #cover .block{position:absolute;left:64px;bottom:64px;max-width:520px;transition:opacity .5s ease,transform .6s ease;}
+  #cover h2{font-family:'Segoe UI Variable','Microsoft YaHei',sans-serif;font-size:clamp(22px,2.4vw,34px);
+    font-weight:600;letter-spacing:.02em;color:#f3f8ff;margin:0 0 14px;line-height:1.2;}
+  #cover .line{font-size:10.5px;letter-spacing:.28em;text-transform:uppercase;color:#7e97b8;
+    margin-bottom:6px;line-height:1.9;}
+  #cover .desc{font-family:'Segoe UI Variable','Microsoft YaHei',sans-serif;font-size:12.5px;
+    letter-spacing:.06em;color:#8ea6c4;line-height:1.9;margin:16px 0 26px;}
+  #cover button{pointer-events:auto;appearance:none;cursor:pointer;background:transparent;
+    border:1px solid rgba(180,210,255,.42);color:#dbe9ff;font-family:inherit;
+    font-size:10.5px;letter-spacing:.3em;text-transform:uppercase;padding:13px 34px;border-radius:999px;
+    transition:all .25s ease;}
+  #cover button:hover{background:rgba(120,175,255,.16);border-color:rgba(200,225,255,.8);
+    box-shadow:0 0 34px rgba(90,150,255,.45);}
+  #cover.gone{opacity:0;visibility:hidden;transition:opacity .7s ease,visibility .7s;}
 </style>
 </head>
 <body>
-<div id="intro">
-  <canvas id="bgfx"></canvas>
-  <div class="veil"></div>
-  <div class="intro-card">
-    <div class="intro-inner">
-      <div class="k">JD · Carton-to-Person · Digital Twin</div>
-      <h1 class="big" id="bigh1">多巷道飞梯<em>·</em>数字孪生</h1>
-      <div class="rule"></div>
-      <div class="meta">
-        <div><span>RACKS</span><strong>5</strong></div>
-        <div><span>AISLES</span><strong>4</strong></div>
-        <div><span>LIFTS</span><strong>4</strong></div>
-        <div><span>AGV</span><strong>6</strong></div>
-        <div><span>STATIONS</span><strong>8</strong></div>
-      </div>
-      <button id="enter">进入场景</button>
-    </div>
+<div id="cover">
+  <div class="film"></div>
+  <div class="nav"><b>WAREHOUSE</b> —</div>
+  <div class="block">
+    <h2>多巷道飞梯 · 数字孪生</h2>
+    <div class="line">2026 / 京东智狼 / 调度可视化 / 实验</div>
+    <div class="desc">5 条货架夹出 4 条巷道，每条巷道一台悬挂式飞梯；潜伏机器人到取货点与工人完成交接。</div>
+    <button id="enter">进入场景</button>
   </div>
-  <div class="intro-foot">Press Enter / Click to enter</div>
 </div>
 <div class="wrap">
   <h1>多巷道飞梯与潜伏机器人 · 拓展场景</h1>
@@ -4069,7 +4095,7 @@ window.__WORKER_GLB='data:model/gltf-binary;base64,Z2xURgIAAADAKwMApGIAAEpTT057I
   };
 
   /* ---------- 仓库 ---------- */
-  const WH_X = 26, WH_Y = 20, WALL_H = 12.8;
+  const WH_X = 32, WH_Y = 26, WALL_H = 12.8;
   const floor = new T.Mesh(new T.PlaneGeometry(WH_X, WH_Y), M.floor);
   floor.receiveShadow = true;
   scene.add(floor);
@@ -4089,7 +4115,7 @@ window.__WORKER_GLB='data:model/gltf-binary;base64,Z2xURgIAAADAKwMApGIAAEpTT057I
   const STEP = DEPTH + AISLE;
   const ROWS = [-2 * STEP, -STEP, 0, STEP, 2 * STEP];
   const AISLES = ROWS.slice(0, -1).map((r, i) => (r + ROWS[i + 1]) / 2);
-  const LEN = 18, LEVELS = 20, LV0 = 0.45, LVD = 0.56;
+  const LEN = 13, LEVELS = 20, LV0 = 0.45, LVD = 0.56;
 
   const toteGeo = new T.BoxGeometry(0.40, 0.62, 0.30);
   const totes = new T.InstancedMesh(toteGeo, M.tote, 3000);
@@ -4366,8 +4392,8 @@ window.__WORKER_GLB='data:model/gltf-binary;base64,Z2xURgIAAADAKwMApGIAAEpTT057I
   });
 
   /* ---------- 相机 ---------- */
-  const camTarget = new T.Vector3(-0.5, -1.2, 5.0);
-  let theta = -1.95, phi = 0.44, radius = 33;
+  const camTarget = new T.Vector3(0, -1.0, 4.6);
+  let theta = -1.95, phi = 0.50, radius = 42;
   let paused = false, speed = 1, autoOrbit = false;
   let flying = false, flyT = 0;
   let dragging = false, lastX = 0, lastY = 0;
@@ -4601,16 +4627,17 @@ window.__WORKER_GLB='data:model/gltf-binary;base64,Z2xURgIAAADAKwMApGIAAEpTT057I
         }, 420+i*70);
       });
     })();
-    var intro=document.getElementById('intro');
+    var cover=document.getElementById('cover');
+    document.body.classList.add('intro-mode');
     function enter(){
-      if(!intro || intro.classList.contains('gone')) return;
-      intro.classList.add('gone');
-      if(window.__ext && window.__ext.flyIn) window.__ext.flyIn();
-      setTimeout(function(){ if(window.__stopFx) window.__stopFx(); }, 900);
+      if(!cover || cover.classList.contains('gone')) return;
+      cover.classList.add('gone');
+      document.body.classList.remove('intro-mode');
+      setTimeout(function(){ window.dispatchEvent(new Event('resize')); }, 30);
+      setTimeout(function(){ if(cover) cover.style.display='none'; }, 900);
     }
     document.getElementById('enter').onclick=enter;
-    window.addEventListener('keydown', function(e){ if(e.key==='Enter'||e.key===' '||e.key==='Escape') enter(); });
-    setTimeout(enter, 12000);
+    window.addEventListener('keydown', function(e){ if(e.key==='Enter'||e.key===' ') enter(); });
     play.onclick=function(){ paused=!paused; play.textContent=paused?'播放':'暂停';
       play.classList.toggle('on',!paused); window.__ext.setPaused(paused); };
     sp.onchange=function(){ window.__ext.setSpeed(parseFloat(sp.value)); };
