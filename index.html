@@ -3426,7 +3426,7 @@ const jobs = __D.jobs;
 
     var WIN = {1:240,2:180,3:120,4:90,5:60};
 
-    sec.__refresh = function(upto){
+    sec.__refresh = function(upto, live){
       upto = Math.max(1, Math.min(n, upto|0));
       if (sec.__last === upto) return;
       sec.__last = upto;
@@ -3450,7 +3450,7 @@ const jobs = __D.jobs;
       q.update(&#x27;none&#x27;);
 
       gauge.data.datasets[0].data = [upto, n-upto]; gauge.update(&#x27;none&#x27;);
-      gtxt.textContent = Math.round(upto/n*100) + &#x27;%&#x27;;
+      gtxt.textContent = live ? (Math.round(upto/n*100) + &#x27;%&#x27;) : &#x27;全程&#x27;;
 
       /* 累计曲线：每 10 单一个点 */
       var step = 10, lab = [], km = [], lateN = [];
@@ -3471,8 +3471,8 @@ const jobs = __D.jobs;
       prio.data.datasets[0].data = pavg; prio.update(&#x27;none&#x27;);
 
       var lateC = 0; for (var z=0;z&lt;upto;z++) if (jobs[z].late&gt;0) lateC++;
-      sub.textContent = &#x27;截至第 &#x27; + upto + &#x27; / &#x27; + n + &#x27; 单：累计 &#x27; + (accD/1000).toFixed(2)
-        + &#x27; km，超时 &#x27; + lateC + &#x27; 单&#x27;;
+      sub.textContent = (live ? (&#x27;截至第 &#x27; + upto + &#x27; / &#x27; + n + &#x27; 单&#x27;) : (&#x27;全程 &#x27; + n + &#x27; 单&#x27;))
+        + &#x27;：累计 &#x27; + (accD/1000).toFixed(2) + &#x27; km，超时 &#x27; + lateC + &#x27; 单&#x27;;
     };
     return sec;
   }
@@ -3514,14 +3514,19 @@ const jobs = __D.jobs;
     var sc = document.getElementById(&#x27;robot-scene&#x27;);
     function fit(){
       if (!sc) return;
-      sc.style.height = Math.max(430, window.innerHeight - 372) + &#x27;px&#x27;;
+      var w = sc.clientWidth || 1000;
+      var h = Math.min(Math.max(430, window.innerHeight - 372), Math.round(w * 0.50));
+      sc.style.height = h + &#x27;px&#x27;;
     }
     fit();
     window.addEventListener(&#x27;resize&#x27;, fit);
 
     var slider = document.getElementById(&#x27;robot-job&#x27;);
+    var started = false;
     function tick(){
-      charts.__refresh(slider ? Number(slider.value) : 1);
+      var pb = document.getElementById(&#x27;robot-play&#x27;);
+      if (pb &amp;&amp; pb.getAttribute(&#x27;aria-pressed&#x27;) === &#x27;true&#x27;) started = true;
+      charts.__refresh(started &amp;&amp; slider ? Number(slider.value) : D.jobs.length, started);
       setTimeout(tick, 300);
     }
     tick();
