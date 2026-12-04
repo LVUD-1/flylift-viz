@@ -11,24 +11,24 @@
   }
   *{box-sizing:border-box;}
   html,body{margin:0;padding:0;height:100%;
-    font-family:-apple-system,'Segoe UI','Microsoft YaHei',sans-serif;color:var(--fg);
+    font-family:'Segoe UI Variable','Segoe UI','Microsoft YaHei',sans-serif;color:var(--fg);
     background:radial-gradient(1200px 600px at 15% -10%,#eef4fb 0%,rgba(238,244,251,0) 60%),
                linear-gradient(180deg,#fbfcfe 0%,#f3f5f9 100%);}
-  .wrap{max-width:1560px;margin:0 auto;padding:18px 22px 28px;}
-  h1{font-size:23px;letter-spacing:-.2px;margin:0 0 4px;}
-  .sub{color:var(--muted);font-size:13px;margin-bottom:10px;}
+  .wrap{max-width:1560px;margin:0 auto;padding:22px 26px 30px;}
+  h1{font-size:24px;letter-spacing:-.35px;margin:0 0 6px;font-weight:650;}
+  .sub{color:var(--muted);font-size:13.5px;margin-bottom:14px;letter-spacing:.1px;}
   .bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px;}
-  .btn{border:1px solid var(--line);background:#fff;border-radius:10px;padding:7px 14px;
+  .btn{border:1px solid rgba(26,28,31,.09);background:#fff;border-radius:11px;padding:8px 15px;
     font-size:13px;cursor:pointer;box-shadow:0 1px 2px rgba(23,43,77,.05);transition:.16s;}
   .btn:hover{border-color:rgba(47,109,179,.45);color:#1f4e79;transform:translateY(-1px);}
   .btn.on{background:linear-gradient(180deg,#3d8bdd,#2f6db3);color:#fff;border-color:#2b62a1;}
   select{border:1px solid var(--line);border-radius:10px;padding:6px 10px;font-size:13px;background:#fff;}
   #stat{font-size:13px;color:var(--muted);margin-left:auto;}
-  #scene{height:min(70vh,620px);border-radius:16px;border:1px solid var(--line);
+  #scene{height:min(72vh,640px);border-radius:18px;border:1px solid var(--line);
     background:radial-gradient(120% 90% at 50% 0%,#ffffff 0%,#f2f5f9 55%,#e9eef5 100%);
     box-shadow:0 6px 24px rgba(23,43,77,.06);overflow:hidden;position:relative;}
   .legend{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;font-size:12.5px;}
-  .lg{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:8px;
+  .lg{display:inline-flex;align-items:center;gap:7px;padding:6px 11px;border-radius:9px;
     background:#fff;border:1px solid var(--line);}
   .dot{width:10px;height:10px;border-radius:3px;display:inline-block;}
   .hint{color:var(--muted);font-size:12.5px;margin-top:10px;}
@@ -3959,8 +3959,8 @@ window.__WORKER_GLB='data:model/gltf-binary;base64,Z2xURgIAAADAKwMApGIAAEpTT057I
   const H = () => host.clientHeight || 560;
 
   const scene = new T.Scene();
-  scene.background = new T.Color(0xc3c8ce);
-  scene.fog = new T.Fog(0xc3c8ce, 42, 84);
+  scene.background = new T.Color(0xd6dade);
+  scene.fog = new T.Fog(0xd6dade, 46, 92);
 
   const camera = new T.PerspectiveCamera(42, W() / H(), 0.1, 320);
   camera.up.set(0, 0, 1);
@@ -3972,8 +3972,8 @@ window.__WORKER_GLB='data:model/gltf-binary;base64,Z2xURgIAAADAKwMApGIAAEpTT057I
   renderer.shadowMap.type = T.PCFSoftShadowMap;
   host.appendChild(renderer.domElement);
 
-  scene.add(new T.HemisphereLight(0xffffff, 0x9aa1a8, 0.72));
-  const sun = new T.DirectionalLight(0xffffff, 0.62);
+  scene.add(new T.HemisphereLight(0xfdfbf7, 0x8f96a0, 0.78));
+  const sun = new T.DirectionalLight(0xfff4e2, 0.72);
   sun.position.set(-10, -14, 22);
   sun.castShadow = true;
   sun.shadow.mapSize.set(1024, 1024);
@@ -3981,16 +3981,16 @@ window.__WORKER_GLB='data:model/gltf-binary;base64,Z2xURgIAAADAKwMApGIAAEpTT057I
   sun.shadow.camera.top = 18; sun.shadow.camera.bottom = -18;
   sun.shadow.camera.far = 70;
   scene.add(sun);
-  const rim = new T.DirectionalLight(0xdfe9f5, 0.3);
+  const rim = new T.DirectionalLight(0xd8e8ff, 0.42);
   rim.position.set(14, 12, 10);
   scene.add(rim);
 
   const M = {
-    floor: new T.MeshStandardMaterial({ color: 0x868c94, roughness: .96 }),
-    wall: new T.MeshStandardMaterial({ color: 0x969ca4, roughness: .95, side: T.DoubleSide }),
+    floor: new T.MeshStandardMaterial({ color: 0x9aa0a7, roughness: .93 }),
+    wall: new T.MeshStandardMaterial({ color: 0xa3a9b0, roughness: .95, side: T.DoubleSide }),
     shelf: new T.MeshStandardMaterial({ color: 0xf7f8fa, roughness: .8 }),
     post: new T.MeshStandardMaterial({ color: 0xd8dee5, roughness: .5, metalness: .35 }),
-    tote: new T.MeshStandardMaterial({ color: 0xb9c2cb, roughness: .9 }),
+    tote: new T.MeshStandardMaterial({ color: 0xc2d0dc, roughness: .88 }),
     mast: new T.MeshStandardMaterial({ color: 0x9aa2ab, roughness: .45, metalness: .45 }),
     carriage: new T.MeshStandardMaterial({ color: 0x2f6db3, roughness: .5, metalness: .2 }),
     lug: new T.MeshStandardMaterial({ color: 0x8a939d, roughness: .5, metalness: .45 }),
@@ -4273,8 +4273,8 @@ window.__WORKER_GLB='data:model/gltf-binary;base64,Z2xURgIAAADAKwMApGIAAEpTT057I
   }
 
   /* ---------- 相机 ---------- */
-  const camTarget = new T.Vector3(0, -0.8, 5.6);
-  let theta = -2.32, phi = 0.52, radius = 38;
+  const camTarget = new T.Vector3(-0.5, -1.2, 5.0);
+  let theta = -1.95, phi = 0.44, radius = 33;
   let paused = false, speed = 1, autoOrbit = false;
   let dragging = false, lastX = 0, lastY = 0;
 
@@ -4402,8 +4402,8 @@ window.__WORKER_GLB='data:model/gltf-binary;base64,Z2xURgIAAADAKwMApGIAAEpTT057I
     const rx = -Math.sin(theta), ry = Math.cos(theta);
     if (keys['w']) { camTarget.x += fx * mv; camTarget.y += fy * mv; autoOrbit = false; }
     if (keys['s']) { camTarget.x -= fx * mv; camTarget.y -= fy * mv; autoOrbit = false; }
-    if (keys['a']) { camTarget.x += rx * mv; camTarget.y += ry * mv; autoOrbit = false; }
-    if (keys['d']) { camTarget.x -= rx * mv; camTarget.y -= ry * mv; autoOrbit = false; }
+    if (keys['a']) { camTarget.x -= rx * mv; camTarget.y -= ry * mv; autoOrbit = false; }
+    if (keys['d']) { camTarget.x += rx * mv; camTarget.y += ry * mv; autoOrbit = false; }
     if (keys['q']) { camTarget.z = Math.max(0.5, camTarget.z - mv); }
     if (keys['e']) { camTarget.z = Math.min(WALL_H - 1, camTarget.z + mv); }
     if (keys['arrowleft']) theta += dt * 0.9;
