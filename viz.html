@@ -7370,7 +7370,7 @@ const jobs = __D.jobs;
       var d = Math.min(i * 26, 260);
       el.style.opacity = '0';
       el.style.transform = 'translateY(12px)';
-      el.style.transition = 'opacity .34s cubic-bezier(.16,1,.3,1) ' + (d / 1000) + 's, transform .34s cubic-bezier(.16,1,.3,1) ' + (d / 1000) + 's';
+      el.style.transition = 'opacity .7s cubic-bezier(.16,1,.3,1) ' + (d / 1000) + 's, transform .7s cubic-bezier(.16,1,.3,1) ' + (d / 1000) + 's';
       requestAnimationFrame(function () {
         requestAnimationFrame(function () {
           el.style.opacity = '1';
@@ -7431,10 +7431,10 @@ const jobs = __D.jobs;
       el = els[i];
       if (el.dataset.an) continue;
       el.dataset.an = '1';
-      var d = Math.min(i * 22, 260);
+      var d = Math.min(i * 60, 700);
       el.style.opacity = '0';
-      el.style.transform = 'translateY(10px)';
-      el.style.transition = 'opacity .34s cubic-bezier(.16,1,.3,1) ' + d + 'ms, transform .34s cubic-bezier(.16,1,.3,1) ' + d + 'ms';
+      el.style.transform = 'translateY(24px)';
+      el.style.transition = 'opacity .7s cubic-bezier(.16,1,.3,1) ' + d + 'ms, transform .7s cubic-bezier(.16,1,.3,1) ' + d + 'ms';
     }
     requestAnimationFrame(function () {
       requestAnimationFrame(function () {
@@ -7469,7 +7469,7 @@ const jobs = __D.jobs;
   var mo = new MutationObserver(schedule);
   mo.observe(document.documentElement, { childList: true, subtree: true });
 
-  setTimeout(sweep, 300);
+  setTimeout(sweep, 500);
   setTimeout(sweep, 900);
   setTimeout(sweep, 1800);
 })();
