@@ -4430,13 +4430,13 @@ window.__WORKER_GLB='data:model/gltf-binary;base64,Z2xURgIAAADAKwMApGIAAEpTT057I
   window.addEventListener('pointerup', () => { dragging = false; });
   window.addEventListener('pointermove', (e) => {
     if (!dragging) return;
-    theta -= (e.clientX - lastX) * 0.006;
-    phi = Math.max(0.10, Math.min(0.80, phi + (e.clientY - lastY) * 0.004));
+    theta -= (e.clientX - lastX) * 0.0022;
+    phi = Math.max(0.10, Math.min(0.80, phi + (e.clientY - lastY) * 0.0015));
     lastX = e.clientX; lastY = e.clientY;
   });
   renderer.domElement.addEventListener('wheel', (e) => {
     e.preventDefault();
-    radius = Math.max(11, Math.min(42, radius + e.deltaY * 0.02));
+    radius = Math.max(11, Math.min(52, radius + e.deltaY * 0.012));
   }, { passive: false });
 
   /* ---------- 作业时序 ---------- */
