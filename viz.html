@@ -3041,12 +3041,38 @@ html,body{margin:0;padding:0;width:100%;max-width:100%;overflow-x:hidden;backgro
   font-family:-apple-system,'Segoe UI','Microsoft YaHei',sans-serif;color:var(--foreground);}
 #flylift-3d{padding:14px 18px 40px;box-sizing:border-box;width:100%;}
 </style>
+
 <style id="white-reset">
   html, body {
     background: #ffffff !important;
     background-image: none !important;
     background-color: #ffffff !important;
     color: #1a1c1f !important;
+  }
+  body::before, body::after { display: none !important; }
+  button.btn, .btn {
+    background: #ffffff !important;
+    background-image: none !important;
+    border: 1px solid rgba(26,28,31,.14) !important;
+    color: #1a1c1f !important;
+    box-shadow: none !important;
+  }
+  button.btn:hover, .btn:hover {
+    background: #f7f8fa !important;
+    color: #1a1c1f !important;
+  }
+  button.btn-primary, .btn-primary {
+    background: #2f6db3 !important;
+    background-image: none !important;
+    border-color: #2f6db3 !important;
+    color: #ffffff !important;
+  }
+  #scene, .card, section, .panel {
+    box-shadow: none !important;
+  }
+  #scene {
+    background: #ffffff !important;
+    background-image: none !important;
   }
 </style>
 </head>
