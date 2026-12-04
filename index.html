@@ -4492,7 +4492,7 @@ const jobs = __D.jobs;
 
   const vivid=(shade,amount)=>new T.Color(shade).lerp(new T.Color(color.foreground),amount);
 
-  const metal=mat(color.metal), floorMat=mat(color.floor,.55), orange=mat(vivid(color.orange,.15)), blue=mat(vivid(color.blue,.38)), crateMat=mat(vivid(color.orange,.15)), green=mat(vivid(color.green,.38)), lockMat=new T.MeshStandardMaterial({color:0x8b3dff,emissive:0x8b3dff,emissiveIntensity:.5,roughness:.3});
+  const metal=mat(color.metal), floorMat=mat(0xf0f2f5), orange=mat(vivid(color.orange,.15)), blue=mat(vivid(color.blue,.38)), crateMat=mat(vivid(color.orange,.15)), green=mat(vivid(color.green,.38)), lockMat=new T.MeshStandardMaterial({color:0x8b3dff,emissive:0x8b3dff,emissiveIntensity:.5,roughness:.3});
 
   scene.add(new T.HemisphereLight(0xffffff,0x555555,1.2));
 
@@ -4536,7 +4536,7 @@ const jobs = __D.jobs;
 
   const boxMatrix=new T.Matrix4(),boxNeutral=new T.Color(0.56,0.575,0.60),boxPlaced=orange.color.clone();
 
-  for (const railY of [-.28,.28]) box(scene,17.3,.04,.04,metal,8.58,railY,.02);
+  
 
   const caches=[],lockBeacons=[],cacheCrates=[];
 
