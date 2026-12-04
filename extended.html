@@ -106,33 +106,6 @@
     box-shadow:0 0 34px rgba(90,150,255,.45);}
   #cover.gone{opacity:0;visibility:hidden;transition:opacity .7s ease,visibility .7s;}
 </style>
-
-
-
-
-
-<style id="anim-in">
-  @keyframes riseIn3 {
-    from { opacity: 0; transform: translateY(12px); }
-    to   { opacity: 1; transform: none; }
-  }
-  h1, h2, h3, h4, p, label, strong, .sub, .hint, .legend, .viz-badge, .text-small,
-  button, select, #flylift-3d > div, #flylift-3d > section {
-    animation: riseIn3 .34s cubic-bezier(.16,1,.3,1) both;
-  }
-  h2 { animation-delay: .04s; }
-  h3, h4 { animation-delay: .06s; }
-  p, .sub, .text-small { animation-delay: .08s; }
-  button, select { animation-delay: .1s; }
-  .viz-badge, .legend { animation-delay: .12s; }
-  #kpi-summary > *, .card { animation: riseIn3 .3s cubic-bezier(.16,1,.3,1) both; }
-  #kpi-summary > *:nth-child(2) { animation-delay: .04s; }
-  #kpi-summary > *:nth-child(3) { animation-delay: .08s; }
-  #kpi-summary > *:nth-child(4) { animation-delay: .12s; }
-  @media (prefers-reduced-motion: reduce) {
-    * { animation: none !important; }
-  }
-</style>
 </head>
 <body>
 <div id="cover">
@@ -560,6 +533,46 @@ __GLTF__
     sp.position.set(LEN / 2 + 2.2, ay, 0.9);
   });
 
+  /* ---------- 工人实体（视察模式） ---------- */
+  const __workerEntity = (function () {
+    const g = new T.Group();
+    const cloth = new T.MeshStandardMaterial({ color: 0xf2f4f7, roughness: .9 });
+    const pants = new T.MeshStandardMaterial({ color: 0x2b3a4d, roughness: .9 });
+    const skin = new T.MeshStandardMaterial({ color: 0xd9b18c, roughness: .9 });
+    const hat = new T.MeshStandardMaterial({ color: 0xffd23f, roughness: .5 });
+
+    const legL = box(0.16, 0.12, 0.52, pants, 0, -0.1, 0.26, g);
+    const legR = box(0.16, 0.12, 0.52, pants, 0, 0.1, 0.26, g);
+    box(0.36, 0.24, 0.5, cloth, 0, 0, 0.76, g);
+    box(0.09, 0.09, 0.44, cloth, 0, -0.24, 0.78, g);
+    box(0.09, 0.09, 0.44, cloth, 0, 0.24, 0.78, g);
+    const head = new T.Mesh(new T.SphereGeometry(0.115, 16, 12), skin);
+    head.position.set(0, 0, 1.1); head.castShadow = true; g.add(head);
+    const helmet = new T.Mesh(new T.SphereGeometry(0.13, 16, 10, 0, Math.PI * 2, 0, Math.PI / 2), hat);
+    helmet.position.set(0, 0, 1.13); g.add(helmet);
+
+    g.position.set(-10, -9.2, 0);
+    g.visible = false;
+    scene.add(g);
+
+    return { group: g, legL: legL, legR: legR, phase: 0, heading: 0 };
+  })();
+
+  let __inspect = false;
+  const __keys = {};
+  window.addEventListener('keydown', function (e) {
+    const k = e.key.toLowerCase();
+    __keys[k] = true;
+    if (k === 'v') {
+      __inspect = !__inspect;
+      __workerEntity.group.visible = __inspect;
+      if (__inspect) {
+        __workerEntity.group.position.set(camTarget.x, camTarget.y, 0);
+      }
+    }
+  });
+  window.addEventListener('keyup', function (e) { __keys[e.key.toLowerCase()] = false; });
+
   /* ---------- 相机 ---------- */
   const camTarget = new T.Vector3(0, -1.0, 4.6);
   let theta = -1.95, phi = 0.50, radius = 42;
@@ -599,13 +612,13 @@ __GLTF__
   window.addEventListener('pointerup', () => { dragging = false; });
   window.addEventListener('pointermove', (e) => {
     if (!dragging) return;
-    theta -= (e.clientX - lastX) * 0.0011;
-    phi = Math.max(0.10, Math.min(0.80, phi + (e.clientY - lastY) * 0.0008));
+    theta -= (e.clientX - lastX) * 0.0022;
+    phi = Math.max(0.10, Math.min(0.80, phi + (e.clientY - lastY) * 0.0015));
     lastX = e.clientX; lastY = e.clientY;
   });
   renderer.domElement.addEventListener('wheel', (e) => {
     e.preventDefault();
-    radius = Math.max(11, Math.min(52, radius + e.deltaY * 0.008));
+    radius = Math.max(11, Math.min(52, radius + e.deltaY * 0.012));
   }, { passive: false });
 
   /* ---------- 作业时序 ---------- */
@@ -732,6 +745,37 @@ __GLTF__
       }
     }
 
+    if (__inspect) {
+      const w = __workerEntity;
+      const sp = 6.5 * dt;
+      let fx = 0, fy = 0;
+      if (__keys['w']) { fx += Math.cos(w.heading); fy += Math.sin(w.heading); }
+      if (__keys['s']) { fx -= Math.cos(w.heading); fy -= Math.sin(w.heading); }
+      if (__keys['a']) { fx += Math.cos(w.heading + Math.PI / 2); fy += Math.sin(w.heading + Math.PI / 2); }
+      if (__keys['d']) { fx -= Math.cos(w.heading + Math.PI / 2); fy -= Math.sin(w.heading + Math.PI / 2); }
+      const moving = (fx || fy);
+      if (moving) {
+        const len = Math.hypot(fx, fy);
+        fx /= len; fy /= len;
+        w.group.position.x = Math.max(-15, Math.min(15, w.group.position.x + fx * sp));
+        w.group.position.y = Math.max(-11, Math.min(11, w.group.position.y + fy * sp));
+        w.phase += dt * 9;
+        w.legL.rotation.x = Math.sin(w.phase) * 0.5;
+        w.legR.rotation.x = -Math.sin(w.phase) * 0.5;
+        w.group.position.z = Math.abs(Math.sin(w.phase)) * 0.03;
+      } else {
+        w.legL.rotation.x *= 0.85;
+        w.legR.rotation.x *= 0.85;
+      }
+      w.group.rotation.z = w.heading;
+
+      const px = w.group.position.x, py = w.group.position.y;
+      camera.position.set(px - Math.cos(w.heading) * 3.4, py - Math.sin(w.heading) * 3.4, 3.2);
+      camera.lookAt(px + Math.cos(w.heading) * 1.2, py + Math.sin(w.heading) * 1.2, 1.1);
+      renderer.render(scene, camera);
+      return;
+    }
+
     applyCamera();
     renderer.render(scene, camera);
   }
@@ -817,99 +861,5 @@ __GLTF__
     v2.onclick=function(){ window.__ext.setView('aisle'); v2.classList.add('on'); v1.classList.remove('on'); };
   })();
 </script>
-
-<script id="anim-js">
-(function () {
-  function run() {
-    var sel = 'h1,h2,h3,h4,p,label,strong,button,select,.viz-badge,.text-small,.card';
-    var els = Array.prototype.slice.call(document.querySelectorAll(sel));
-    if (!els.length) return;
-    els.forEach(function (el, i) {
-      var d = Math.min(i * 26, 260);
-      el.style.opacity = '0';
-      el.style.transform = 'translateY(12px)';
-      el.style.transition = 'opacity .7s cubic-bezier(.16,1,.3,1) ' + (d / 1000) + 's, transform .7s cubic-bezier(.16,1,.3,1) ' + (d / 1000) + 's';
-      requestAnimationFrame(function () {
-        requestAnimationFrame(function () {
-          el.style.opacity = '1';
-          el.style.transform = 'translateY(0)';
-        });
-      });
-    });
-  }
-  if (document.readyState === 'complete' || document.readyState === 'interactive') {
-    setTimeout(run, 60);
-  } else {
-    window.addEventListener('DOMContentLoaded', function () { setTimeout(run, 60); });
-  }
-})();
-</script>
-<script id="anim3">
-(function () {
-  var SEL = 'h1,h2,h3,h4,p,label,strong,button,select,.viz-badge,.card,.text-small';
-  var done = false;
-
-  function hideProgress() {
-    var all = document.querySelectorAll('div,section,article');
-    for (var i = 0; i < all.length; i++) {
-      var n = all[i];
-      if (n.dataset.hp) continue;
-      var t = (n.textContent || '').trim();
-      if (t.indexOf('本单进度') > -1 && t.length < 40) {
-        n.dataset.hp = '1';
-        n.style.setProperty('display', 'none', 'important');
-      }
-    }
-  }
-
-  function play() {
-    var els = document.querySelectorAll(SEL);
-    var i, el;
-    for (i = 0; i < els.length; i++) {
-      el = els[i];
-      if (el.dataset.an) continue;
-      el.dataset.an = '1';
-      var d = Math.min(i * 45, 600);
-      el.style.opacity = '0';
-      el.style.transform = 'translateY(22px)';
-      el.style.transition = 'opacity 1s cubic-bezier(.16,1,.3,1) ' + d + 'ms, transform 1s cubic-bezier(.16,1,.3,1) ' + d + 'ms';
-    }
-    setTimeout(function () {
-      var e2 = document.querySelectorAll(SEL);
-      for (var k = 0; k < e2.length; k++) {
-        if (e2[k].style.opacity === '0') {
-          e2[k].style.opacity = '1';
-          e2[k].style.transform = 'translateY(0)';
-        }
-      }
-    }, 60);
-  }
-
-  function start() {
-    if (done) return;
-    done = true;
-    play();
-    hideProgress();
-    setTimeout(hideProgress, 800);
-    setTimeout(play, 1400);
-  }
-
-  // 等 3D 画布真正画出来
-  var tries = 0;
-  var wait = setInterval(function () {
-    tries++;
-    var c = document.querySelector('canvas');
-    if (c && c.width > 0) {
-      clearInterval(wait);
-      setTimeout(start, 350);
-    } else if (tries > 120) {
-      clearInterval(wait);
-      start();
-    }
-  }, 100);
-
-  var mo = new MutationObserver(function () { hideProgress(); });
-  mo.observe(document.documentElement, { childList: true, subtree: true });
-})();
-</script></body>
+</body>
 </html>
