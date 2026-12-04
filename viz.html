@@ -3103,6 +3103,14 @@ html,body{margin:0;padding:0;width:100%;max-width:100%;overflow-x:hidden;backgro
     * { animation: none !important; }
   }
 </style>
+
+<style id="layout-tweak">
+  /* 右栏加宽：410 -> 480 */
+  #app-grid { grid-template-columns: calc(100% - 500px) 480px !important; }
+  @media (max-width: 1280px) {
+    #app-grid { grid-template-columns: calc(100% - 460px) 440px !important; }
+  }
+</style>
 </head>
 
 <body>
@@ -7378,7 +7386,22 @@ const jobs = __D.jobs;
   }
 })();
 </script>
-</body>
+<script id="hide-progress">
+(function () {
+  function hide() {
+    var nodes = Array.prototype.slice.call(document.querySelectorAll('div,section,article'));
+    nodes.forEach(function (n) {
+      var t = (n.textContent || '').trim();
+      if (t.indexOf('本单进度') === 0 || (t.indexOf('本单进度') > -1 && t.length < 40)) {
+        if (n.offsetParent !== null) n.style.display = 'none';
+      }
+    });
+  }
+  if (document.readyState === 'complete') { setTimeout(hide, 400); }
+  else { window.addEventListener('load', function () { setTimeout(hide, 400); }); }
+})();
+</script>
+
 
 </html>
 
