@@ -3415,8 +3415,8 @@ const jobs = __D.jobs;
 
     var grid = document.createElement(&#x27;div&#x27;);
     grid.id = &#x27;app-grid&#x27;;
-    grid.style.cssText = &#x27;display:grid;grid-template-columns:minmax(0,1fr) minmax(390px,33%);&#x27;
-      + &#x27;gap:20px;align-items:start;width:100%&#x27;;
+    grid.style.cssText = &#x27;display:grid;grid-template-columns:calc(100% - 470px) 450px;&#x27;
+      + &#x27;gap:20px;align-items:start;width:100%;box-sizing:border-box&#x27;;
 
     var left = document.createElement(&#x27;div&#x27;);
     var right = document.createElement(&#x27;div&#x27;);
