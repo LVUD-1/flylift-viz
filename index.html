@@ -3040,7 +3040,66 @@ html>body{padding:0}</style>
 html,body{margin:0;padding:0;width:100%;max-width:100%;overflow-x:hidden;background:#fff;
   font-family:-apple-system,'Segoe UI','Microsoft YaHei',sans-serif;color:var(--foreground);}
 #flylift-3d{padding:14px 18px 40px;box-sizing:border-box;width:100%;}
-</style></head>
+</style>
+<style>
+/* ===== 整体视觉 ===== */
+html,body{
+  background:
+    radial-gradient(1200px 600px at 15% -10%, #eef4fb 0%, rgba(238,244,251,0) 60%),
+    linear-gradient(180deg, #fbfcfe 0%, #f3f5f9 100%) !important;
+  color:#1a1c1f;
+  -webkit-font-smoothing:antialiased;
+}
+#flylift-3d{padding:18px 22px 44px !important;max-width:1560px;margin:0 auto;}
+
+/* 标题 */
+#flylift-3d > h1, #flylift-3d h1{
+  font-size:23px !important; letter-spacing:-.2px; margin:0 0 4px !important;
+}
+#flylift-3d .text-small.text-muted, #flylift-3d .sub{color:#7d8590 !important;}
+
+/* 3D 容器：圆角 + 柔和边框 + 内渐变 */
+#robot-scene{
+  border-radius:16px !important;
+  border:1px solid rgba(26,28,31,.06) !important;
+  background:
+    radial-gradient(120% 90% at 50% 0%, #ffffff 0%, #f2f5f9 55%, #e9eef5 100%) !important;
+  box-shadow:0 6px 24px rgba(23,43,77,.06), inset 0 0 0 1px rgba(255,255,255,.6);
+  overflow:hidden;
+}
+
+/* 按钮 */
+#flylift-3d button.btn{
+  border-radius:10px !important;
+  border:1px solid rgba(26,28,31,.10) !important;
+  background:#fff !important;
+  box-shadow:0 1px 2px rgba(23,43,77,.05);
+  transition:all .16s ease;
+  font-weight:500;
+}
+#flylift-3d button.btn:hover{border-color:rgba(47,109,179,.45) !important;color:#1f4e79;transform:translateY(-1px);}
+#flylift-3d button.btn-primary{
+  background:linear-gradient(180deg,#3d8bdd,#2f6db3) !important;color:#fff !important;
+  border-color:#2b62a1 !important; box-shadow:0 2px 8px rgba(47,109,179,.28);
+}
+
+/* 下拉与滑杆 */
+#flylift-3d select.form-select{border-radius:10px !important;border-color:rgba(26,28,31,.12) !important;background:#fff !important;}
+#flylift-3d input[type=range]{accent-color:#2f6db3;}
+
+/* 徽标 */
+#flylift-3d .viz-badge{
+  border-radius:8px !important; font-weight:500;
+  box-shadow:0 1px 2px rgba(23,43,77,.04);
+}
+
+/* 分节标题 */
+#flylift-3d h2{
+  font-size:16px !important; letter-spacing:-.1px; margin:18px 0 8px !important;
+  padding-bottom:6px; border-bottom:1px solid rgba(26,28,31,.06);
+}
+</style>
+</head>
 
 <body>
 
