@@ -4528,13 +4528,13 @@ const jobs = __D.jobs;
 
   }
 
-  const storedBoxes=new T.InstancedMesh(new T.BoxGeometry(.31,.37,.23),new T.MeshStandardMaterial({color:0xffffff,roughness:.75}),1250);
+  const storedBoxes=new T.InstancedMesh(new T.BoxGeometry(.31,.37,.23),new T.MeshStandardMaterial({color:0xa8adb4,roughness:.8}),1250);
 
   storedBoxes.instanceMatrix.setUsage(T.DynamicDrawUsage);
 
   scene.add(storedBoxes);
 
-  const boxMatrix=new T.Matrix4(),boxNeutral=new T.Color(0.945,0.948,0.955),boxPlaced=orange.color.clone();
+  const boxMatrix=new T.Matrix4(),boxNeutral=new T.Color(0.56,0.575,0.60),boxPlaced=orange.color.clone();
 
   for (const railY of [-.28,.28]) box(scene,17.3,.04,.04,metal,8.58,railY,.02);
 
