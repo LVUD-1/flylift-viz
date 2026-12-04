@@ -60,7 +60,7 @@
     <span class="lg"><i class="dot" style="background:#e25507"></i>搬运中料箱</span>
     <span class="lg"><i class="dot" style="background:#dfe4ea"></i>取货点</span>
   </div>
-  <div class="hint">拖动旋转 · 滚轮缩放 · 「自动环绕」恢复自转</div>
+  <div class="hint">键盘 W/A/S/D 平移 · Q/E 升降 · 方向键转向 · +/- 远近 · 也可拖动旋转、滚轮缩放</div>
 </div>
 <script>
 
@@ -214,18 +214,44 @@
   const deviceMat = new T.MeshStandardMaterial({ color: 0x5d666f, roughness: .6, metalness: .4 });
   const deviceTop = new T.MeshStandardMaterial({ color: 0x8f979f, roughness: .7, metalness: .3 });
 
-  function worker(x, y, rot) {
+  const workers = [];
+  function worker(x, y, rot, phase) {
     const g = new T.Group();
     scene.add(g);
-    const body = new T.Mesh(new T.CylinderGeometry(0.16, 0.19, 0.92, 10), workerVest);
-    body.position.set(0, 0, 0.46); body.castShadow = true; g.add(body);
-    const legs = new T.Mesh(new T.CylinderGeometry(0.15, 0.15, 0.45, 10), workerBody);
-    legs.position.set(0, 0, 0.22); legs.castShadow = true; g.add(legs);
+
+    // 腿（两条，走路时前后摆）
+    const legGeo = new T.CylinderGeometry(0.065, 0.065, 0.52, 8);
+    const legL = new T.Mesh(legGeo, workerBody);
+    const legR = new T.Mesh(legGeo, workerBody);
+    legL.position.set(0, -0.10, 0.26); legR.position.set(0, 0.10, 0.26);
+    legL.castShadow = legR.castShadow = true;
+    g.add(legL); g.add(legR);
+
+    // 身体
+    const body = new T.Mesh(new T.CylinderGeometry(0.17, 0.20, 0.60, 10), workerVest);
+    body.position.set(0, 0, 0.82); body.castShadow = true; g.add(body);
+
+    // 手臂（两条，取放/摆动）
+    const armGeo = new T.CylinderGeometry(0.052, 0.052, 0.50, 8);
+    const armL = new T.Mesh(armGeo, workerVest);
+    const armR = new T.Mesh(armGeo, workerVest);
+    armL.position.set(0, -0.24, 0.98); armR.position.set(0, 0.24, 0.98);
+    armL.castShadow = armR.castShadow = true;
+    g.add(armL); g.add(armR);
+
+    // 头 + 安全帽
     const head = new T.Mesh(new T.SphereGeometry(0.115, 12, 10), workerSkin);
-    head.position.set(0, 0, 0.99); head.castShadow = true; g.add(head);
+    head.position.set(0, 0, 1.21); head.castShadow = true; g.add(head);
+    const hat = new T.Mesh(new T.SphereGeometry(0.125, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2), workerVest);
+    hat.position.set(0, 0, 1.24); g.add(hat);
+
     g.position.set(x, y, 0);
     g.rotation.z = rot || 0;
-    return g;
+
+    const w = { g: g, armL: armL, armR: armR, legL: legL, legR: legR,
+                base: { x: x, y: y }, phase: phase || 0 };
+    workers.push(w);
+    return w;
   }
 
   function device(x, y) {
@@ -255,8 +281,8 @@
     // 取货设备（贴台面外侧）
     device(st.x + (st.x < 0 ? -0.4 : 0.4), st.y + (st.y < 0 ? -1.55 : 1.55));
     // 两名工人在站台两侧
-    worker(st.x - 1.35, st.y + 0.55, 0.35);
-    worker(st.x + 1.35, st.y - 0.55, -0.35);
+    worker(st.x - 1.35, st.y + 0.55, 0.35, Math.random() * 6.28);
+    worker(st.x + 1.35, st.y - 0.55, -0.35, Math.random() * 6.28);
   });
 
   /* ---------- 飞梯机器人 ---------- */
@@ -343,6 +369,13 @@
     renderer.setSize(W(), H());
   }
   window.addEventListener('resize', resize);
+
+  const keys = {};
+  window.addEventListener('keydown', (e) => {
+    keys[e.key.toLowerCase()] = true;
+    if (['w','a','s','d','q','e','arrowup','arrowdown','arrowleft','arrowright'].indexOf(e.key.toLowerCase()) >= 0) e.preventDefault();
+  });
+  window.addEventListener('keyup', (e) => { keys[e.key.toLowerCase()] = false; });
 
   renderer.domElement.addEventListener('pointerdown', (e) => {
     dragging = true; lastX = e.clientX; lastY = e.clientY; autoOrbit = false;
@@ -434,6 +467,36 @@
       A.g.position.set(x, y, 0);
       A.crate.visible = show;
       A.deck.position.z = show ? 0.33 : 0.28;
+    });
+
+    // 键盘自由移动
+    const mv = 9 * dt;
+    const fx = -Math.cos(theta), fy = -Math.sin(theta);
+    const rx = -Math.sin(theta), ry = Math.cos(theta);
+    if (keys['w']) { camTarget.x += fx * mv; camTarget.y += fy * mv; autoOrbit = false; }
+    if (keys['s']) { camTarget.x -= fx * mv; camTarget.y -= fy * mv; autoOrbit = false; }
+    if (keys['a']) { camTarget.x += rx * mv; camTarget.y += ry * mv; autoOrbit = false; }
+    if (keys['d']) { camTarget.x -= rx * mv; camTarget.y -= ry * mv; autoOrbit = false; }
+    if (keys['q']) { camTarget.z = Math.max(0.5, camTarget.z - mv); }
+    if (keys['e']) { camTarget.z = Math.min(WALL_H - 1, camTarget.z + mv); }
+    if (keys['arrowleft']) theta += dt * 0.9;
+    if (keys['arrowright']) theta -= dt * 0.9;
+    if (keys['arrowup']) phi = Math.min(0.85, phi + dt * 0.5);
+    if (keys['arrowdown']) phi = Math.max(0.05, phi - dt * 0.5);
+    if (keys['+'] || keys['=']) radius = Math.max(6, radius - 12 * dt);
+    if (keys['-']) radius = Math.min(60, radius + 12 * dt);
+
+    // 工人动作：来回走动 + 手臂摆动
+    workers.forEach((w) => {
+      const ph = time * 2.2 + w.phase;
+      const swing = Math.sin(ph);
+      w.g.position.x = w.base.x + swing * 0.42;
+      w.g.position.y = w.base.y + Math.cos(ph * 0.7) * 0.12;
+      w.g.position.z = Math.abs(Math.sin(ph * 2)) * 0.015;
+      w.legL.rotation.x = swing * 0.45;
+      w.legR.rotation.x = -swing * 0.45;
+      w.armL.rotation.x = -swing * 0.6;
+      w.armR.rotation.x = swing * 0.6;
     });
 
     applyCamera();
