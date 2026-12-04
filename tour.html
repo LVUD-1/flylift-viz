@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>仓库巡检 · 第一人称</title>
+<style>
+  html,body{margin:0;height:100%;background:#0d1015;overflow:hidden;
+    font-family:"Segoe UI Variable","Microsoft YaHei",sans-serif;color:#e8eef7}
+  #c{display:block;width:100%;height:100%}
+  #hud{position:fixed;left:28px;bottom:26px;font-size:12.5px;letter-spacing:.08em;
+    color:#9fb6d4;line-height:1.9;pointer-events:none}
+  #hud b{color:#fff;font-weight:600}
+  #cross{position:fixed;left:50%;top:50%;width:6px;height:6px;margin:-3px 0 0 -3px;
+    border-radius:50%;background:rgba(255,255,255,.65);pointer-events:none}
+  #start{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;
+    background:radial-gradient(60% 50% at 50% 45%,rgba(10,14,20,.55),rgba(6,9,13,.94));
+    cursor:pointer;z-index:9;transition:opacity .4s}
+  #start.gone{opacity:0;pointer-events:none}
+  .box{text-align:center}
+  .box h1{font-family:"Geist Mono",Consolas,monospace;font-size:clamp(26px,3.4vw,44px);
+    letter-spacing:-.02em;margin:0 0 14px;font-weight:600}
+  .box p{font-size:13px;letter-spacing:.22em;color:#8ea6c4;margin:0 0 30px;text-transform:uppercase}
+  .box span{display:inline-block;border:1px solid rgba(180,210,255,.45);border-radius:999px;
+    padding:13px 34px;font-size:11px;letter-spacing:.3em;text-transform:uppercase;color:#dbe9ff}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="cross"></div>
+<div id="hud">
+  <b>W A S D</b> 行走 · <b>鼠标</b> 转头 · <b>Shift</b> 快走 · <b>Esc</b> 释放鼠标
+</div>
+<div id="start"><div class="box">
+  <h1>仓库巡检</h1>
+  <p>First Person Walkthrough</p>
+  <span>点击进入</span>
+</div></div>
+
+<script src="https://unpkg.com/three@0.149.0/build/three.min.js"></script>
+<script>
+(function () {
+  var cvs = document.getElementById('c');
+  var renderer = new THREE.WebGLRenderer({ canvas: cvs, antialias: true });
+  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+  renderer.setSize(innerWidth, innerHeight);
+
+  var scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x0d1015);
+  scene.fog = new THREE.Fog(0x0d1015, 18, 52);
+
+  var camera = new THREE.PerspectiveCamera(72, innerWidth / innerHeight, 0.05, 200);
+  camera.position.set(-9, 1.62, -9);
+
+  scene.add(new THREE.HemisphereLight(0xdfe9f7, 0x141821, 0.75));
+  var d1 = new THREE.DirectionalLight(0xffffff, 0.85); d1.position.set(-8, 18, 10); scene.add(d1);
+  var d2 = new THREE.DirectionalLight(0x9fc4ff, 0.35); d2.position.set(12, 10, -8); scene.add(d2);
+
+  // 地面
+  var floor = new THREE.Mesh(new THREE.PlaneGeometry(44, 34),
+    new THREE.MeshStandardMaterial({ color: 0x2a2f38, roughness: .95 }));
+  floor.rotation.x = -Math.PI / 2; scene.add(floor);
+
+  var grid = new THREE.GridHelper(44, 22, 0x3c4450, 0x323945);
+  grid.position.y = 0.01; scene.add(grid);
+
+  // 5 排货架
+  var shelfMat = new THREE.MeshStandardMaterial({ color: 0x8f98a4, roughness: .9 });
+  var toteMat = new THREE.MeshStandardMaterial({ color: 0x6d7885, roughness: .9 });
+  var ROWS = [-10, -5, 0, 5, 10];
+  for (var r = 0; r < ROWS.length; r++) {
+    var y = ROWS[r];
+    for (var lv = 0; lv < 8; lv++) {
+      var z = 0.6 + lv * 0.55;
+      var shelf = new THREE.Mesh(new THREE.BoxGeometry(18, 1.1, 0.08), shelfMat);
+      shelf.position.set(0, z, y); scene.add(shelf);
+      for (var x = -8.6; x < 8.8; x += 0.7) {
+        if (Math.random() < 0.55) {
+          var tote = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.42, 0.4), toteMat);
+          tote.position.set(x, z + 0.26, y); scene.add(tote);
+        }
+      }
+    }
+  }
+
+  // 输入
+  var keys = {};
+  addEventListener('keydown', function (e) { keys[e.key.toLowerCase()] = true; });
+  addEventListener('keyup', function (e) { keys[e.key.toLowerCase()] = false; });
+
+  var yaw = 0.6, pitch = 0;
+  var started = false;
+
+  document.getElementById('start').addEventListener('click', function () {
+    document.getElementById('start').classList.add('gone');
+    started = true;
+    cvs.requestPointerLock();
+  });
+  cvs.addEventListener('click', function () { if (started) cvs.requestPointerLock(); });
+
+  document.addEventListener('mousemove', function (e) {
+    if (document.pointerLockElement !== cvs) return;
+    yaw -= e.movementX * 0.0022;
+    pitch = Math.max(-1.2, Math.min(1.2, pitch - e.movementY * 0.0022));
+  });
+
+  addEventListener('resize', function () {
+    camera.aspect = innerWidth / innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(innerWidth, innerHeight);
+  });
+
+  var clock = new THREE.Clock();
+  var bob = 0;
+
+  function tick() {
+    requestAnimationFrame(tick);
+    var dt = Math.min(clock.getDelta(), 0.05);
+    var speed = (keys['shift'] ? 6.2 : 3.0) * dt;
+
+    var fx = Math.cos(yaw), fz = -Math.sin(yaw);
+    var rx = Math.cos(yaw - Math.PI / 2), rz = -Math.sin(yaw - Math.PI / 2);
+    var mx = 0, mz = 0;
+    if (keys['w']) { mx += fx; mz += fz; }
+    if (keys['s']) { mx -= fx; mz -= fz; }
+    if (keys['a']) { mx -= rx; mz -= rz; }
+    if (keys['d']) { mx += rx; mz += rz; }
+
+    var moving = (mx || mz);
+    if (moving) {
+      var len = Math.hypot(mx, mz); mx /= len; mz /= len;
+      camera.position.x = Math.max(-20, Math.min(20, camera.position.x + mx * speed));
+      camera.position.z = Math.max(-15, Math.min(15, camera.position.z + mz * speed));
+      bob += dt * 9;
+    }
+
+    camera.position.y = 1.62 + (moving ? Math.abs(Math.sin(bob)) * 0.028 : 0);
+
+    var tx = camera.position.x + Math.cos(yaw) * Math.cos(pitch);
+    var tz = camera.position.z - Math.sin(yaw) * Math.cos(pitch);
+    var ty = camera.position.y + Math.sin(pitch);
+    camera.lookAt(tx, ty, tz);
+
+    renderer.render(scene, camera);
+  }
+  tick();
+})();
+</script>
+</body>
+</html>
