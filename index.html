@@ -4621,7 +4621,7 @@ const jobs = __D.jobs;
 
   const cacheIntervals=agvJobs.map(m=>{const j=flyById.get(m.id);return {cache:m.cache,kind:m.kind,start:m.kind==='IN'?m.drop_done:j.f,end:m.kind==='IN'?j.b:m.pick_done,visualPickup:m.kind==='IN'?j.e+(j.b-j.e)*.4:m.arrive_pick,lockEnd:m.kind==='OUT'?j.f+40:0};});
 
-  const robot=new T.Group();scene.add(robot);robot.position.y=-1.45;
+  const robot=new T.Group();scene.add(robot);robot.position.y=-2.02;
 
   /* ==== 依视频外形：银色铝型材立柱 + 柱身黑色控制盒 + 黑色载货台 ==== */
   const frame = metal;          // 型材：金属灰
@@ -4953,15 +4953,15 @@ const jobs = __D.jobs;
 
       if(now<m.arrive_pick) {agvX=lerp(m.start_x,m.pickup_x,ease(clamp((now-m.depart)/(m.arrive_pick-m.depart||1),0,1)));agvStage=`#${m.id} 空驶去取箱`;}
 
-      else if(now<m.pick_done) {agvX=m.pickup_x;const u=clamp((now-m.arrive_pick)/(m.pick_done-m.arrive_pick),0,1);agvLiftHeight=.22*u;agvCrate.position.set(agvX,lerp(m.kind==='IN'?-1.3:-2.62,-1.3,u),lerp(.30,.78,u));agvStage=`#${m.id} 取箱`;}
+      else if(now<m.pick_done) {agvX=m.pickup_x;const u=clamp((now-m.arrive_pick)/(m.pick_done-m.arrive_pick),0,1);agvLiftHeight=.22*u;agvCrate.position.set(agvX,lerp(m.kind==='IN'?-0.72:-2.06,-0.72,u),lerp(.30,.78,u));agvStage=`#${m.id} 取箱`;}
 
-      else if(now<m.arrive_drop) {agvX=lerp(m.pickup_x,m.drop_x,ease(clamp((now-m.pick_done)/(m.arrive_drop-m.pick_done||1),0,1)));agvLiftHeight=.22;agvCrate.position.set(agvX,-1.3,.78);agvStage=`#${m.id} 载箱行驶`;}
+      else if(now<m.arrive_drop) {agvX=lerp(m.pickup_x,m.drop_x,ease(clamp((now-m.pick_done)/(m.arrive_drop-m.pick_done||1),0,1)));agvLiftHeight=.22;agvCrate.position.set(agvX,-0.72,.78);agvStage=`#${m.id} 载箱行驶`;}
 
-      else {agvX=m.drop_x;const u=clamp((now-m.arrive_drop)/(m.drop_done-m.arrive_drop),0,1);agvLiftHeight=.22*(1-u);agvCrate.position.set(agvX,lerp(-1.3,m.kind==='IN'?-2.62:-1.3,u),lerp(.78,.30,u));agvStage=`#${m.id} 放箱`;}
+      else {agvX=m.drop_x;const u=clamp((now-m.arrive_drop)/(m.drop_done-m.arrive_drop),0,1);agvLiftHeight=.22*(1-u);agvCrate.position.set(agvX,lerp(-0.72,m.kind==='IN'?-2.06:-0.72,u),lerp(.78,.30,u));agvStage=`#${m.id} 放箱`;}
 
     }
 
-    agv.position.set(agvX,-1.3,0);
+    agv.position.set(agvX,-0.72,0);
 
     agvLift.position.z=.31+agvLiftHeight;
 
