@@ -533,29 +533,75 @@ __GLTF__
     sp.position.set(LEN / 2 + 2.2, ay, 0.9);
   });
 
-  /* ---------- 工人实体（视察模式） ---------- */
+  /* ---------- 工人实体（视察模式，第一人称） ---------- */
   const __workerEntity = (function () {
     const g = new T.Group();
-    const cloth = new T.MeshStandardMaterial({ color: 0xf2f4f7, roughness: .9 });
-    const pants = new T.MeshStandardMaterial({ color: 0x2b3a4d, roughness: .9 });
-    const skin = new T.MeshStandardMaterial({ color: 0xd9b18c, roughness: .9 });
-    const hat = new T.MeshStandardMaterial({ color: 0xffd23f, roughness: .5 });
+    const cloth = new T.MeshStandardMaterial({ color: 0xe9edf2, roughness: .88 });
+    const vest  = new T.MeshStandardMaterial({ color: 0xff8a1f, roughness: .75 });
+    const pants = new T.MeshStandardMaterial({ color: 0x2b3a4d, roughness: .92 });
+    const skin  = new T.MeshStandardMaterial({ color: 0xd6a882, roughness: .9 });
+    const hat   = new T.MeshStandardMaterial({ color: 0xffd23f, roughness: .45 });
 
-    const legL = box(0.16, 0.12, 0.52, pants, 0, -0.1, 0.26, g);
-    const legR = box(0.16, 0.12, 0.52, pants, 0, 0.1, 0.26, g);
-    box(0.36, 0.24, 0.5, cloth, 0, 0, 0.76, g);
-    box(0.09, 0.09, 0.44, cloth, 0, -0.24, 0.78, g);
-    box(0.09, 0.09, 0.44, cloth, 0, 0.24, 0.78, g);
-    const head = new T.Mesh(new T.SphereGeometry(0.115, 16, 12), skin);
-    head.position.set(0, 0, 1.1); head.castShadow = true; g.add(head);
-    const helmet = new T.Mesh(new T.SphereGeometry(0.13, 16, 10, 0, Math.PI * 2, 0, Math.PI / 2), hat);
-    helmet.position.set(0, 0, 1.13); g.add(helmet);
+    // 髋部（整体上下起伏的基准）
+    const hips = new T.Group();
+    hips.position.set(0, 0, 0.92);
+    g.add(hips);
 
-    g.position.set(-10, -9.2, 0);
+    // 躯干（含反光背心）
+    const torso = box(0.40, 0.24, 0.56, cloth, 0, 0, 0.28, hips);
+    box(0.42, 0.26, 0.20, vest, 0, 0, 0.30, hips);
+    box(0.42, 0.26, 0.05, mat(0xf6f8fa), 0, 0, 0.22, hips);
+
+    // 颈 + 头 + 安全帽（帽檐）
+    box(0.10, 0.10, 0.08, skin, 0, 0, 0.60, hips);
+    const head = new T.Mesh(new T.SphereGeometry(0.125, 18, 14), skin);
+    head.position.set(0, 0, 0.74); head.scale.set(1, 1.06, 1.12); head.castShadow = true;
+    hips.add(head);
+    const helmet = new T.Mesh(new T.SphereGeometry(0.145, 18, 10, 0, Math.PI * 2, 0, Math.PI / 2), hat);
+    helmet.position.set(0, 0, 0.78); hips.add(helmet);
+    box(0.30, 0.30, 0.03, hat, 0, 0.045, 0.77, hips);
+
+    // 手臂：肩关节 pivot
+    function makeArm(side) {
+      const pivot = new T.Group();
+      pivot.position.set(side * 0.235, 0, 0.52);
+      hips.add(pivot);
+      box(0.10, 0.10, 0.30, cloth, 0, 0, -0.15, pivot);   // 上臂
+      const elbow = new T.Group();
+      elbow.position.set(0, 0, -0.30);
+      pivot.add(elbow);
+      box(0.09, 0.09, 0.28, cloth, 0, 0, -0.14, elbow);   // 前臂
+      const hand = new T.Mesh(new T.SphereGeometry(0.055, 10, 8), skin);
+      hand.position.set(0, 0, -0.31); elbow.add(hand);
+      return { pivot: pivot, elbow: elbow };
+    }
+    const armL = makeArm(-1), armR = makeArm(1);
+
+    // 腿：髋关节 pivot
+    function makeLeg(side) {
+      const pivot = new T.Group();
+      pivot.position.set(side * 0.105, 0, 0);
+      hips.add(pivot);
+      box(0.125, 0.125, 0.42, pants, 0, 0, -0.21, pivot); // 大腿
+      const knee = new T.Group();
+      knee.position.set(0, 0, -0.42);
+      pivot.add(knee);
+      box(0.11, 0.11, 0.40, pants, 0, 0, -0.20, knee);    // 小腿
+      box(0.11, 0.24, 0.07, mat(0x22262b), 0, 0.05, -0.42, knee); // 鞋
+      return { pivot: pivot, knee: knee };
+    }
+    const legL = makeLeg(-1), legR = makeLeg(1);
+
+    // 起始位置：最外侧通道
+    g.position.set(-9.5, -9.8, 0);
+    g.rotation.z = Math.PI / 2;
     g.visible = false;
     scene.add(g);
 
-    return { group: g, legL: legL, legR: legR, phase: 0, heading: 0 };
+    return {
+      group: g, hips: hips, legL: legL, legR: legR, armL: armL, armR: armR,
+      phase: 0, yaw: Math.PI / 2, pitch: 0, bob: 0
+    };
   })();
 
   let __inspect = false;
@@ -567,211 +613,48 @@ __GLTF__
       __inspect = !__inspect;
       __workerEntity.group.visible = __inspect;
       if (__inspect) {
-        __workerEntity.group.position.set(camTarget.x, camTarget.y, 0);
-      }
-    }
-  });
-  window.addEventListener('keyup', function (e) { __keys[e.key.toLowerCase()] = false; });
-
-  /* ---------- 相机 ---------- */
-  const camTarget = new T.Vector3(0, -1.0, 4.6);
-  let theta = -1.95, phi = 0.50, radius = 42;
-  let paused = false, speed = 1, autoOrbit = false;
-  let flying = false, flyT = 0;
-  let dragging = false, lastX = 0, lastY = 0;
-
-  function applyCamera() {
-    const rr = Math.cos(phi) * radius;
-    const camZ = camTarget.z + Math.sin(phi) * radius + 2.5;
-    const zMin = 3.0;
-    camera.position.set(
-      camTarget.x + Math.cos(theta) * rr,
-      camTarget.y + Math.sin(theta) * rr,
-      camTarget.z + Math.sin(phi) * radius + 2.5
-    );
-    camera.lookAt(camTarget);
-  }
-
-  function resize() {
-    camera.aspect = W() / H();
-    camera.updateProjectionMatrix();
-    renderer.setSize(W(), H());
-  }
-  window.addEventListener('resize', resize);
-
-  const keys = {};
-  window.addEventListener('keydown', (e) => {
-    keys[e.key.toLowerCase()] = true;
-    if (['w','a','s','d','q','e','z','c','arrowup','arrowdown','arrowleft','arrowright'].indexOf(e.key.toLowerCase()) >= 0) e.preventDefault();
-  });
-  window.addEventListener('keyup', (e) => { keys[e.key.toLowerCase()] = false; });
-
-  renderer.domElement.addEventListener('pointerdown', (e) => {
-    dragging = true; lastX = e.clientX; lastY = e.clientY; autoOrbit = false;
-  });
-  window.addEventListener('pointerup', () => { dragging = false; });
-  window.addEventListener('pointermove', (e) => {
-    if (!dragging) return;
-    theta -= (e.clientX - lastX) * 0.0022;
-    phi = Math.max(0.10, Math.min(0.80, phi + (e.clientY - lastY) * 0.0015));
-    lastX = e.clientX; lastY = e.clientY;
-  });
-  renderer.domElement.addEventListener('wheel', (e) => {
-    e.preventDefault();
-    radius = Math.max(11, Math.min(52, radius + e.deltaY * 0.012));
-  }, { passive: false });
-
-  /* ---------- 作业时序 ---------- */
-  const clock = new T.Clock();
-  let time = 0;
-  let statusT = 0;
-  const smooth = (u) => u * u * (3 - 2 * u);
-  const seg = (u, a, b) => Math.max(0, Math.min(1, (u - a) / (b - a)));
-
-  function tick() {
-    requestAnimationFrame(tick);
-    const dt = Math.min(clock.getDelta(), 0.05) * speed;
-    if (!paused) time += dt;
-    if (autoOrbit) theta += dt * 0.055;
-
-    lifts.forEach((L) => {
-      const u = ((time + L.phase) % CYCLE) / CYCLE;
-      const zLevel = LV0 + L.level * LVD;
-      const zTop = RAIL_Z - 1.35;
-      const zHand = 1.05;
-      let x, z, show = false;
-
-      if (u < 0.16) {                       // 停在自己货位
-        x = L.pickX; z = zLevel;
-      } else if (u < 0.30) {                // 取箱后升到货架上方
-        x = L.pickX;
-        z = zLevel + (zTop - zLevel) * smooth(seg(u, 0.16, 0.30));
-        show = true;
-      } else if (u < 0.58) {                // 在货架上方驶向取货点
-        x = L.pickX + (L.handX - L.pickX) * smooth(seg(u, 0.30, 0.58));
-        z = zTop; show = true;
-      } else if (u < 0.70) {                // 在取货点下降到接货高度
-        x = L.handX;
-        z = zTop + (zHand - zTop) * smooth(seg(u, 0.58, 0.70));
-        show = true;
-      } else if (u < 0.78) {                // 交货
-        x = L.handX; z = zHand; show = true;
-      } else if (u < 0.90) {                // 空车升回货架上方
-        x = L.handX; z = zHand + (zTop - zHand) * smooth(seg(u, 0.78, 0.90));
-      } else {                              // 返回货位
-        x = L.handX + (L.pickX - L.handX) * smooth(seg(u, 0.90, 1.0));
-        z = zTop;
-      }
-
-      L.g.position.set(x, L.aisle, 0);
-      L.car.position.z = z;
-      L.crate.visible = show;
-      const cableLen = Math.max(0.05, RAIL_Z - z - 0.06);
-      L.cableA.scale.z = cableLen;
-      L.cableB.scale.z = cableLen;
-      L.cableA.position.z = z + cableLen / 2;
-      L.cableB.position.z = z + cableLen / 2;
-    });
-
-    agvs.forEach((A) => {
-      const u = ((time + A.phase) % CYCLE) / CYCLE;
-      const sx = A.station.x, sy = A.station.y;
-      let x, y, show = false;
-
-      if (u < 0.28) {
-        const k = smooth(seg(u, 0, 0.28));
-        x = A.drop.x + (sx - A.drop.x) * k;
-        y = A.drop.y + (sy - A.drop.y) * k;
-      } else if (u < 0.62) {
-        x = sx; y = sy;
-        show = u > 0.52;
-      } else if (u < 0.92) {
-        const k = smooth(seg(u, 0.62, 0.92));
-        x = sx + (A.drop.x - sx) * k;
-        y = sy + (A.drop.y - sy) * k;
-        show = u < 0.88;
-      } else {
-        x = A.drop.x; y = A.drop.y;
-      }
-
-      A.g.position.set(x, y, 0);
-      A.crate.visible = show;
-      A.deck.position.z = show ? 0.33 : 0.28;
-    });
-
-    // 键盘自由移动
-    const mv = 9 * dt;
-    const fx = -Math.cos(theta), fy = -Math.sin(theta);
-    const rx = -Math.sin(theta), ry = Math.cos(theta);
-    if (keys['w']) { camTarget.x += fx * mv; camTarget.y += fy * mv; autoOrbit = false; }
-    if (keys['s']) { camTarget.x -= fx * mv; camTarget.y -= fy * mv; autoOrbit = false; }
-    if (keys['a']) { camTarget.x -= rx * mv; camTarget.y -= ry * mv; autoOrbit = false; }
-    if (keys['d']) { camTarget.x += rx * mv; camTarget.y += ry * mv; autoOrbit = false; }
-    if (keys['z'] || keys['q']) { camTarget.z = Math.max(0.3, camTarget.z - mv * 3.2); }
-    if (keys['c'] || keys['e']) { camTarget.z = Math.min(WALL_H - 0.8, camTarget.z + mv * 3.2); }
-    if (keys['arrowleft']) theta += dt * 0.9;
-    if (keys['arrowright']) theta -= dt * 0.9;
-    if (keys['arrowup']) phi = Math.min(0.85, phi + dt * 0.5);
-    if (keys['arrowdown']) phi = Math.max(0.05, phi - dt * 0.5);
-    if (keys['+'] || keys['=']) radius = Math.max(6, radius - 12 * dt);
-    if (keys['-']) radius = Math.min(60, radius + 12 * dt);
-
-    workerMixers.forEach((m) => m.update(dt));
-
-    // 工人动作：来回走动 + 手臂摆动
-    workers.forEach((w) => {
-      const ph = time * 2.2 + w.phase;
-      const swing = Math.sin(ph);
-      w.g.position.x = w.base.x + swing * 0.42;
-      w.g.position.y = w.base.y + Math.cos(ph * 0.7) * 0.12;
-      w.g.position.z = Math.abs(Math.sin(ph * 2)) * 0.015;
-      w.legL.rotation.x = swing * 0.45;
-      w.legR.rotation.x = -swing * 0.45;
-      w.armL.rotation.x = -swing * 0.6;
-      w.armR.rotation.x = swing * 0.6;
-    });
-
-    statusT += dt;
-    if (statusT > 0.35) {
-      statusT = 0;
-      const st = document.getElementById('status');
-      if (st) {
-        const parts = lifts.map((L, i) => {
-          const u = ((time + L.phase) % CYCLE) / CYCLE;
-          const act = u < 0.30 ? '取箱中' : u < 0.62 ? '运往取货点' : u < 0.78 ? '交货中' : '返回';
-          return `${i + 1}号飞梯 ${act}`;
-        });
-        st.textContent = parts.join('　·　');
-      }
-    }
-
-    if (__inspect) {
       const w = __workerEntity;
-      const sp = 6.5 * dt;
-      let fx = 0, fy = 0;
-      if (__keys['w']) { fx += Math.cos(w.heading); fy += Math.sin(w.heading); }
-      if (__keys['s']) { fx -= Math.cos(w.heading); fy -= Math.sin(w.heading); }
-      if (__keys['a']) { fx += Math.cos(w.heading + Math.PI / 2); fy += Math.sin(w.heading + Math.PI / 2); }
-      if (__keys['d']) { fx -= Math.cos(w.heading + Math.PI / 2); fy -= Math.sin(w.heading + Math.PI / 2); }
-      const moving = (fx || fy);
-      if (moving) {
-        const len = Math.hypot(fx, fy);
-        fx /= len; fy /= len;
-        w.group.position.x = Math.max(-15, Math.min(15, w.group.position.x + fx * sp));
-        w.group.position.y = Math.max(-11, Math.min(11, w.group.position.y + fy * sp));
-        w.phase += dt * 9;
-        w.legL.rotation.x = Math.sin(w.phase) * 0.5;
-        w.legR.rotation.x = -Math.sin(w.phase) * 0.5;
-        w.group.position.z = Math.abs(Math.sin(w.phase)) * 0.03;
-      } else {
-        w.legL.rotation.x *= 0.85;
-        w.legR.rotation.x *= 0.85;
-      }
-      w.group.rotation.z = w.heading;
+      const sp = 4.2 * dt;
+      const fx = Math.cos(w.yaw), fy = Math.sin(w.yaw);
+      const rx = Math.cos(w.yaw - Math.PI / 2), ry = Math.sin(w.yaw - Math.PI / 2);
+      let mx = 0, my = 0;
+      if (__keys['w']) { mx += fx; my += fy; }
+      if (__keys['s']) { mx -= fx; my -= fy; }
+      if (__keys['a']) { mx -= rx; my -= ry; }
+      if (__keys['d']) { mx += rx; my += ry; }
 
-      const px = w.group.position.x, py = w.group.position.y;
-      camera.position.set(px - Math.cos(w.heading) * 3.4, py - Math.sin(w.heading) * 3.4, 3.2);
-      camera.lookAt(px + Math.cos(w.heading) * 1.2, py + Math.sin(w.heading) * 1.2, 1.1);
+      const moving = (mx !== 0 || my !== 0);
+      if (moving) {
+        const len = Math.hypot(mx, my);
+        mx /= len; my /= len;
+        w.group.position.x = Math.max(-15.5, Math.min(15.5, w.group.position.x + mx * sp));
+        w.group.position.y = Math.max(-11.5, Math.min(11.5, w.group.position.y + my * sp));
+        w.phase += dt * 7.6;
+      } else {
+        w.phase += dt * 1.2;
+      }
+
+      const swing = moving ? Math.sin(w.phase) : Math.sin(w.phase) * 0.12;
+      w.legL.pivot.rotation.x = swing * 0.62;
+      w.legR.pivot.rotation.x = -swing * 0.62;
+      w.legL.knee.rotation.x = Math.max(0, -swing) * 0.85;
+      w.legR.knee.rotation.x = Math.max(0, swing) * 0.85;
+      w.armL.pivot.rotation.x = -swing * 0.5;
+      w.armR.pivot.rotation.x = swing * 0.5;
+      w.armL.elbow.rotation.x = -0.25 - Math.max(0, swing) * 0.35;
+      w.armR.elbow.rotation.x = -0.25 - Math.max(0, -swing) * 0.35;
+      w.bob = moving ? Math.abs(Math.sin(w.phase)) * 0.035 : 0;
+      w.hips.position.z = 0.92 + w.bob;
+
+      w.group.rotation.z = w.yaw;
+
+      // 第一人称视角（眼高 1.62 m）
+      const ex = w.group.position.x, ey = w.group.position.y;
+      const dirX = Math.cos(w.yaw) * Math.cos(w.pitch);
+      const dirY = Math.sin(w.yaw) * Math.cos(w.pitch);
+      const dirZ = Math.sin(w.pitch);
+      camera.position.set(ex, ey, 1.62 + w.bob);
+      camera.lookAt(ex + dirX * 6, ey + dirY * 6, 1.62 + w.bob + dirZ * 6);
       renderer.render(scene, camera);
       return;
     }
