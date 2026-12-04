@@ -4300,7 +4300,7 @@ window.__WORKER_GLB='data:model/gltf-binary;base64,Z2xURgIAAADAKwMApGIAAEpTT057I
   const keys = {};
   window.addEventListener('keydown', (e) => {
     keys[e.key.toLowerCase()] = true;
-    if (['w','a','s','d','q','e','arrowup','arrowdown','arrowleft','arrowright'].indexOf(e.key.toLowerCase()) >= 0) e.preventDefault();
+    if (['w','a','s','d','q','e','z','c','arrowup','arrowdown','arrowleft','arrowright'].indexOf(e.key.toLowerCase()) >= 0) e.preventDefault();
   });
   window.addEventListener('keyup', (e) => { keys[e.key.toLowerCase()] = false; });
 
@@ -4404,8 +4404,8 @@ window.__WORKER_GLB='data:model/gltf-binary;base64,Z2xURgIAAADAKwMApGIAAEpTT057I
     if (keys['s']) { camTarget.x -= fx * mv; camTarget.y -= fy * mv; autoOrbit = false; }
     if (keys['a']) { camTarget.x -= rx * mv; camTarget.y -= ry * mv; autoOrbit = false; }
     if (keys['d']) { camTarget.x += rx * mv; camTarget.y += ry * mv; autoOrbit = false; }
-    if (keys['q']) { camTarget.z = Math.max(0.5, camTarget.z - mv); }
-    if (keys['e']) { camTarget.z = Math.min(WALL_H - 1, camTarget.z + mv); }
+    if (keys['z'] || keys['q']) { camTarget.z = Math.max(0.5, camTarget.z - mv); }
+    if (keys['c'] || keys['e']) { camTarget.z = Math.min(WALL_H - 1, camTarget.z + mv); }
     if (keys['arrowleft']) theta += dt * 0.9;
     if (keys['arrowright']) theta -= dt * 0.9;
     if (keys['arrowup']) phi = Math.min(0.85, phi + dt * 0.5);
