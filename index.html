@@ -3394,13 +3394,13 @@ const jobs = __D.jobs;
     sec.appendChild(b2.box);
 
     /* --- 累计里程 / 累计超时 --- */
-    var b3 = card(&#x27;累计里程（km，柱）与累计超时单数（线）&#x27;, 178);
+    var b3 = card(&#x27;累计里程（km，线）与累计超时单数（柱）&#x27;, 178);
     var cum = new Chart(b3.canvas, {
       type:&#x27;bar&#x27;,
       data:{ labels:[], datasets:[
-        { label:&#x27;累计 km&#x27;, data:[], backgroundColor:&#x27;rgba(51,156,255,0.5)&#x27;, borderRadius:2, order:2, yAxisID:&#x27;y&#x27; },
-        { label:&#x27;累计超时单&#x27;, data:[], type:&#x27;line&#x27;, borderColor:C.orange, backgroundColor:C.orange,
-          borderWidth:2, pointRadius:0, tension:.3, order:1, yAxisID:&#x27;y1&#x27; } ]},
+        { label:&#x27;累计超时单&#x27;, data:[], backgroundColor:&#x27;rgba(226,85,7,0.35)&#x27;, borderRadius:2, order:2, yAxisID:&#x27;y1&#x27; },
+        { label:&#x27;累计 km&#x27;, data:[], type:&#x27;line&#x27;, borderColor:C.blue, backgroundColor:C.blue,
+          borderWidth:2.5, pointRadius:0, tension:.3, order:1, yAxisID:&#x27;y&#x27; } ]},
       options:{ responsive:true, maintainAspectRatio:false, animation:false,
         plugins:{ legend:{ labels:{ boxWidth:10, font:{size:10} } } },
         scales:{ x:{ ticks:{font:{size:9}, maxRotation:0, autoSkip:true, maxTicksLimit:6}, grid:{display:false} },
@@ -3520,12 +3520,8 @@ const jobs = __D.jobs;
     window.addEventListener(&#x27;resize&#x27;, fit);
 
     var slider = document.getElementById(&#x27;robot-job&#x27;);
-    var started = false;
     function tick(){
-      var pb = document.getElementById(&#x27;robot-play&#x27;);
-      if (pb &amp;&amp; pb.getAttribute(&#x27;aria-pressed&#x27;) === &#x27;true&#x27;) started = true;
-      var v = started ? (slider ? Number(slider.value) : 1) : D.jobs.length;
-      charts.__refresh(v);
+      charts.__refresh(slider ? Number(slider.value) : 1);
       setTimeout(tick, 300);
     }
     tick();
@@ -3536,6 +3532,8 @@ const jobs = __D.jobs;
   (function poll(){ if(!assemble() &amp;&amp; n++ &lt; 150) setTimeout(poll, 150); })();
 })();
 &lt;/script&gt;
+
+
 &lt;/body&gt;
 &lt;/html&gt;
 "></iframe>
