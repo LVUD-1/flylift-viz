@@ -3517,7 +3517,7 @@ const jobs = __D.jobs;
     function fit(){
       if (!sc) return;
       var w = sc.clientWidth || 1000;
-      var h = Math.min(Math.max(250, window.innerHeight - 640), Math.round(w * 0.40));
+      var h = Math.min(Math.max(300, window.innerHeight - 540), Math.round(w * 0.42));
       sc.style.height = h + &#x27;px&#x27;;
     }
     fit(); window.addEventListener(&#x27;resize&#x27;, fit);
