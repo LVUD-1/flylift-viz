@@ -3439,7 +3439,14 @@ const jobs = __D.jobs;
     root.appendChild(grid);
 
     var sc = document.getElementById(&#x27;robot-scene&#x27;);
-    if (sc) sc.style.height = &#x27;640px&#x27;;
+    function fit(){
+      if (!sc) return;
+      var reserve = 372;                       // 标题/控制条/图例/任务信息约占高度
+      var h = Math.max(430, window.innerHeight - reserve);
+      sc.style.height = h + &#x27;px&#x27;;
+    }
+    fit();
+    window.addEventListener(&#x27;resize&#x27;, fit);
 
     var slider = document.getElementById(&#x27;robot-job&#x27;);
     function tick(){
