@@ -3848,7 +3848,7 @@ html,body{margin:0;padding:0;width:100%;max-width:100%;overflow-x:hidden;backgro
 
   </div>
 
-  <div class="viz-row text-small" aria-label="颜色说明"><span class="viz-badge" id="legend-fly">银灰·飞梯</span><span class="viz-badge" id="legend-agv">绿色·潜伏（算法派单）</span><span class="viz-badge" id="legend-box">橙色·搬运箱/占用</span><span class="viz-badge" id="legend-lock">紫色竖标·缓存位锁定</span><button class="btn" id="lock-example" type="button">看紫色锁定</button><span class="viz-badge" id="legend-compare" hidden>红虚线·原单机即时最省候选</span><span class="viz-badge">灰色·初始库存</span></div>
+  <div class="viz-row text-small" aria-label="颜色说明"><span class="viz-badge" id="legend-fly">蓝色·飞梯</span><span class="viz-badge" id="legend-agv">绿色·潜伏（算法派单）</span><span class="viz-badge" id="legend-box">橙色·搬运箱/占用</span><span class="viz-badge" id="legend-lock">紫色竖标·缓存位锁定</span><button class="btn" id="lock-example" type="button">看紫色锁定</button><span class="viz-badge" id="legend-compare" hidden>红虚线·原单机即时最省候选</span><span class="viz-badge">灰色·初始库存</span></div>
 
   <div class="viz-controls"><button class="btn" id="robot-follow" type="button" aria-pressed="false">锁定飞梯：关</button><button class="btn" id="robot-pan" type="button" aria-pressed="false">拖动：旋转</button><label for="robot-angle">水平环绕 <strong id="robot-degrees" class="tabular-nums">0° / 1080°</strong></label><button class="btn" id="robot-orbit" type="button" aria-pressed="false">自动环绕三圈</button></div>
 
@@ -4566,9 +4566,9 @@ const jobs = __D.jobs;
 
   /* ---- 参照 HIKROBOT 实机：黑底座 / 银色细立柱 / 白滑台 / 深灰夹爪 ---- */
 
-  const silver = mat(0xc8ced5), dark = mat(0x33383d), white = mat(0xe9ecf0),
+  const silver = blue, dark = blue, white = blue,
 
-        accent = mat(0x2f6db3);
+        accent = blue;
 
   // 底座：黑色扁箱 + 侧向驱动
 
