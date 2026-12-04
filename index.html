@@ -3401,6 +3401,25 @@ const jobs = __D.jobs;
     sub.style.cssText = &#x27;font-size:calc(var(--font-size-base) * .74);color:var(--muted-foreground);margin-bottom:8px&#x27;;
     sec.appendChild(h); sec.appendChild(sub);
 
+    var hud = document.createElement(&#x27;div&#x27;);
+    hud.id = &#x27;live-hud&#x27;;
+    hud.style.cssText = &#x27;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0 10px&#x27;;
+    var hudVals = [];
+    [[&#x27;已运行&#x27;,&#x27;s&#x27;],[&#x27;累计里程&#x27;,&#x27;km&#x27;],[&#x27;已完成&#x27;,&#x27;单&#x27;]].forEach(function(it){
+      var c = document.createElement(&#x27;div&#x27;);
+      c.style.cssText = &#x27;border:1px solid var(--border);border-radius:8px;padding:6px 8px;&#x27;
+        + &#x27;background:color-mix(in oklab, var(--foreground) 3%, transparent)&#x27;;
+      var k = document.createElement(&#x27;div&#x27;);
+      k.textContent = it[0];
+      k.style.cssText = &#x27;font-size:calc(var(--font-size-base)*.72);color:var(--muted-foreground)&#x27;;
+      var v = document.createElement(&#x27;div&#x27;);
+      v.textContent = &#x27;0&#x27;;
+      v.style.cssText = &#x27;font-size:calc(var(--font-size-base)*1.25);font-weight:600;font-variant-numeric:tabular-nums&#x27;;
+      c.appendChild(k); c.appendChild(v);
+      hud.appendChild(c); hudVals.push(v);
+    });
+    sec.appendChild(hud);
+
     var row = document.createElement(&#x27;div&#x27;);
     row.style.cssText = &#x27;display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px&#x27;;
 
@@ -3463,9 +3482,13 @@ const jobs = __D.jobs;
     root.appendChild(grid);
 
     /* ---------- 刷新 ---------- */
-    function refresh(upto, live){
+    function refresh(upto, live, frac){
+    function clockNow(){
+      var el = document.getElementById(&#x27;robot-time&#x27;);
+      return el ? (Number(String(el.textContent).replace(/[^0-9.]/g,&#x27;&#x27;)) || 0) : 0;
+    }
       upto = Math.max(1, Math.min(n, upto|0));
-      var key = upto + &#x27;|&#x27; + (live?1:0);
+      var key = upto + &#x27;|&#x27; + (live?1:0) + &#x27;|&#x27; + (frac||0).toFixed(2);
       if (sec.__key === key) return;
       sec.__key = key;
 
@@ -3484,8 +3507,11 @@ const jobs = __D.jobs;
       kinds.data.datasets[0].data = [kk.IN, kk.OUT, kk.MV]; kinds.update(&#x27;none&#x27;);
       q.data.datasets[0].data = [qv(.5), qv(.9), qv(.95), qv(.99), waits[waits.length-1]]; q.update(&#x27;none&#x27;);
 
-      gauge.data.datasets[0].data = [upto, n-upto]; gauge.update(&#x27;none&#x27;);
-      gtxt.textContent = live ? (Math.round(upto/n*100) + &#x27;%&#x27;) : &#x27;全程&#x27;;
+      var frac2 = live ? (frac||0) : 0;
+      var doneF = Math.max(0, upto - 1 + frac2);
+      gauge.data.datasets[0].data = [doneF, Math.max(0, n-doneF)]; gauge.update(&#x27;none&#x27;);
+      gtxt.textContent = live ? (Math.round(doneF/n*100) + &#x27;%&#x27;) : &#x27;全程&#x27;;
+
 
       var step = 10, lab=[], km=[], lateN=[], accD=0, accL=0;
       for (var t2=0;t2&lt;upto;t2++){
@@ -3499,6 +3525,14 @@ const jobs = __D.jobs;
       prio.data.datasets[0].data = pSum.map(function(s,i){ return pCnt[i] ? +(s/pCnt[i]).toFixed(0) : 0; });
       prio.update(&#x27;none&#x27;);
 
+      var cur = jobs[Math.min(upto-1, n-1)];
+      var f = live ? (frac||0) : 0;
+      var kmNow = accD/1000 + (cur ? cur.distance*f/1000 : 0);
+      var tNow = live ? (cur ? (cur.d + f * Math.max(0, cur.f - cur.d)) : 0) : jobs[n-1].f;
+      hudVals[0].textContent = Math.round(tNow);
+      hudVals[1].textContent = kmNow.toFixed(3);
+      hudVals[2].textContent = (live ? (upto-1) : n) + &#x27; / &#x27; + n;
+
       sub.textContent = (live ? (&#x27;截至第 &#x27; + upto + &#x27; / &#x27; + n + &#x27; 单&#x27;) : (&#x27;全程 &#x27; + n + &#x27; 单&#x27;))
         + &#x27;：累计 &#x27; + (accD/1000).toFixed(2) + &#x27; km，超时 &#x27; + accL + &#x27; 单&#x27;;
     }
@@ -3508,8 +3542,10 @@ const jobs = __D.jobs;
     function tick(){
       var pb = document.getElementById(&#x27;robot-play&#x27;);
       if (pb &amp;&amp; pb.getAttribute(&#x27;aria-pressed&#x27;) === &#x27;true&#x27;) started = true;
-      refresh(started &amp;&amp; slider ? Number(slider.value) : n, started);
-      setTimeout(tick, 300);
+      var pr = document.getElementById(&#x27;robot-progress&#x27;);
+      var frac = pr ? Math.min(1, Math.max(0, Number(pr.value)/1000)) : 0;
+      refresh(started &amp;&amp; slider ? Number(slider.value) : n, started, frac);
+      setTimeout(tick, 100);
     }
     tick();
 
