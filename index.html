@@ -3300,11 +3300,15 @@ const jobs = __D.jobs;
 
 
 
+
+
+
+
 &lt;script&gt;
-/* ===== 布局 + 6 张动态图表 ===== */
+/* ===== 布局 + 图表分配（左：3D+累计/分位数；右：进度/类型/分布/优先级） ===== */
 (function(){
   var C = { blue:&#x27;rgb(51,156,255)&#x27;, orange:&#x27;rgb(226,85,7)&#x27;, green:&#x27;rgb(0,162,64)&#x27;,
-            purple:&#x27;rgb(146,79,247)&#x27;, grey:&#x27;rgba(26,28,31,0.35)&#x27; };
+            purple:&#x27;rgb(146,79,247)&#x27; };
   var GRID = &#x27;rgba(26,28,31,0.07)&#x27;;
 
   function card(title, hpx){
@@ -3318,163 +3322,7 @@ const jobs = __D.jobs;
     c.style.cssText = &#x27;position:relative;height:&#x27; + hpx + &#x27;px&#x27;;
     var cv = document.createElement(&#x27;canvas&#x27;); c.appendChild(cv);
     w.appendChild(t); w.appendChild(c);
-    return { box:w, canvas:cv, holder:c };
-  }
-
-  function build(jobs){
-    var n = jobs.length;
-    var sec = document.createElement(&#x27;section&#x27;);
-    sec.id = &#x27;chart-panel&#x27;;
-    sec.style.margin = &#x27;0 0 12px&#x27;;
-
-    var h = document.createElement(&#x27;h2&#x27;);
-    h.textContent = &#x27;数据图表&#x27;;
-    h.style.cssText = &#x27;font-size:calc(var(--font-size-base) * 1.02);margin:0 0 2px&#x27;;
-    var sub = document.createElement(&#x27;div&#x27;);
-    sub.style.cssText = &#x27;font-size:calc(var(--font-size-base) * .76);color:var(--muted-foreground);margin-bottom:8px&#x27;;
-    sub.textContent = &#x27;随播放实时累积&#x27;;
-    sec.appendChild(h); sec.appendChild(sub);
-
-    /* --- 第一行：进度仪表 + 类型构成 --- */
-    var row1 = document.createElement(&#x27;div&#x27;);
-    row1.style.cssText = &#x27;display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px&#x27;;
-
-    var g = card(&#x27;完成进度&#x27;, 132);
-    var gauge = new Chart(g.canvas, {
-      type:&#x27;doughnut&#x27;,
-      data:{ labels:[&#x27;已完成&#x27;,&#x27;未完成&#x27;], datasets:[{ data:[0, n], backgroundColor:[C.blue,&#x27;rgba(26,28,31,0.08)&#x27;], borderWidth:0 }] },
-      options:{ responsive:true, maintainAspectRatio:false, cutout:&#x27;72%&#x27;, animation:false,
-        plugins:{ legend:{ display:false } } }
-    });
-    var gtxt = document.createElement(&#x27;div&#x27;);
-    gtxt.style.cssText = &#x27;position:absolute;inset:0;display:flex;align-items:center;justify-content:center;&#x27;
-      + &#x27;font-size:calc(var(--font-size-base) * 1.15);font-weight:600;pointer-events:none&#x27;;
-    gtxt.textContent = &#x27;0%&#x27;;
-    g.holder.appendChild(gtxt);
-    row1.appendChild(g.box);
-
-    var k = card(&#x27;任务类型构成&#x27;, 132);
-    var kinds = new Chart(k.canvas, {
-      type:&#x27;doughnut&#x27;,
-      data:{ labels:[&#x27;入库&#x27;,&#x27;出库&#x27;,&#x27;移库&#x27;],
-        datasets:[{ data:[0,0,0], backgroundColor:[C.green,C.orange,C.purple], borderWidth:0 }] },
-      options:{ responsive:true, maintainAspectRatio:false, cutout:&#x27;55%&#x27;, animation:false,
-        plugins:{ legend:{ position:&#x27;bottom&#x27;, labels:{ boxWidth:10, font:{size:10} } } } }
-    });
-    row1.appendChild(k.box);
-    sec.appendChild(row1);
-
-    /* --- 等待分布 --- */
-    var edges = [0,120,300,600,1200,2400,3600,1e9];
-    var labels = [&#x27;0-2分&#x27;,&#x27;2-5分&#x27;,&#x27;5-10分&#x27;,&#x27;10-20分&#x27;,&#x27;20-40分&#x27;,&#x27;40-60分&#x27;,&#x27;&gt;60分&#x27;];
-    var b1 = card(&#x27;等待时间分布（单）&#x27;, 168);
-    var hist = new Chart(b1.canvas, {
-      type:&#x27;bar&#x27;,
-      data:{ labels:labels, datasets:[{ data:new Array(7).fill(0), backgroundColor:C.blue, borderRadius:3 }] },
-      options:{ responsive:true, maintainAspectRatio:false, animation:false,
-        plugins:{ legend:{display:false} },
-        scales:{ x:{ ticks:{font:{size:10}}, grid:{display:false} },
-                 y:{ beginAtZero:true, ticks:{font:{size:10}, precision:0}, grid:{color:GRID} } } }
-    });
-    sec.appendChild(b1.box);
-
-    /* --- 等待分位数 --- */
-    var b2 = card(&#x27;等待时间分位数（秒）&#x27;, 168);
-    var q = new Chart(b2.canvas, {
-      type:&#x27;bar&#x27;,
-      data:{ labels:[&#x27;P50&#x27;,&#x27;P90&#x27;,&#x27;P95&#x27;,&#x27;P99&#x27;,&#x27;最大&#x27;],
-        datasets:[{ data:[0,0,0,0,0],
-          backgroundColor:[&#x27;rgba(51,156,255,.55)&#x27;,&#x27;rgba(51,156,255,.7)&#x27;,&#x27;rgb(51,156,255)&#x27;,&#x27;rgb(146,79,247)&#x27;,&#x27;rgb(226,85,7)&#x27;],
-          borderRadius:3 }] },
-      options:{ indexAxis:&#x27;y&#x27;, responsive:true, maintainAspectRatio:false, animation:false,
-        plugins:{ legend:{display:false} },
-        scales:{ x:{ beginAtZero:true, ticks:{font:{size:10}}, grid:{color:GRID} },
-                 y:{ ticks:{font:{size:10}}, grid:{display:false} } } }
-    });
-    sec.appendChild(b2.box);
-
-    /* --- 累计里程 / 累计超时 --- */
-    var b3 = card(&#x27;累计里程（km，线）与累计超时单数（柱）&#x27;, 178);
-    var cum = new Chart(b3.canvas, {
-      type:&#x27;bar&#x27;,
-      data:{ labels:[], datasets:[
-        { label:&#x27;累计超时单&#x27;, data:[], backgroundColor:&#x27;rgba(226,85,7,0.35)&#x27;, borderRadius:2, order:2, yAxisID:&#x27;y1&#x27; },
-        { label:&#x27;累计 km&#x27;, data:[], type:&#x27;line&#x27;, borderColor:C.blue, backgroundColor:C.blue,
-          borderWidth:2.5, pointRadius:0, tension:.3, order:1, yAxisID:&#x27;y&#x27; } ]},
-      options:{ responsive:true, maintainAspectRatio:false, animation:false,
-        plugins:{ legend:{ labels:{ boxWidth:10, font:{size:10} } } },
-        scales:{ x:{ ticks:{font:{size:9}, maxRotation:0, autoSkip:true, maxTicksLimit:6}, grid:{display:false} },
-                 y:{ position:&#x27;left&#x27;, beginAtZero:true, ticks:{font:{size:9}}, grid:{color:GRID} },
-                 y1:{ position:&#x27;right&#x27;, beginAtZero:true, ticks:{font:{size:9}, precision:0}, grid:{display:false} } } }
-    });
-    sec.appendChild(b3.box);
-
-    /* --- 优先级对比 --- */
-    var b4 = card(&#x27;各优先级：平均等待（柱）与允许窗口（线）&#x27;, 178);
-    var prio = new Chart(b4.canvas, {
-      type:&#x27;bar&#x27;,
-      data:{ labels:[&#x27;P1&#x27;,&#x27;P2&#x27;,&#x27;P3&#x27;,&#x27;P4&#x27;,&#x27;P5&#x27;], datasets:[
-        { label:&#x27;平均等待 s&#x27;, data:[0,0,0,0,0], backgroundColor:&#x27;rgba(0,162,64,0.55)&#x27;, borderRadius:3, order:2 },
-        { label:&#x27;允许窗口 s&#x27;, data:[240,180,120,90,60], type:&#x27;line&#x27;, borderColor:C.orange,
-          backgroundColor:C.orange, borderWidth:2, pointRadius:2, order:1 } ]},
-      options:{ responsive:true, maintainAspectRatio:false, animation:false,
-        plugins:{ legend:{ labels:{ boxWidth:10, font:{size:10} } } },
-        scales:{ x:{ ticks:{font:{size:10}}, grid:{display:false} },
-                 y:{ beginAtZero:true, ticks:{font:{size:9}}, grid:{color:GRID} } } }
-    });
-    sec.appendChild(b4.box);
-
-    var WIN = {1:240,2:180,3:120,4:90,5:60};
-
-    sec.__refresh = function(upto, live){
-      upto = Math.max(1, Math.min(n, upto|0));
-      if (sec.__last === upto) return;
-      sec.__last = upto;
-
-      var cnt = new Array(7).fill(0), kk = {IN:0,OUT:0,MV:0};
-      var waits = [], pSum = [0,0,0,0,0], pCnt = [0,0,0,0,0];
-      for (var i=0;i&lt;upto;i++){
-        var j = jobs[i], w = Math.max(0, j.a - j.r);
-        for (var b=0;b&lt;7;b++){ if (w &gt;= edges[b] &amp;&amp; w &lt; edges[b+1]) { cnt[b]++; break; } }
-        kk[j.k] = (kk[j.k]||0)+1;
-        waits.push(w);
-        pSum[j.p-1] += w; pCnt[j.p-1]++;
-      }
-      waits.sort(function(a,b){return a-b;});
-      function qv(p){ return waits[Math.min(waits.length-1, Math.floor(waits.length*p))]; }
-
-      hist.data.datasets[0].data = cnt; hist.update(&#x27;none&#x27;);
-      kinds.data.datasets[0].data = [kk.IN, kk.OUT, kk.MV]; kinds.update(&#x27;none&#x27;);
-
-      q.data.datasets[0].data = [qv(0.5), qv(0.9), qv(0.95), qv(0.99), waits[waits.length-1]];
-      q.update(&#x27;none&#x27;);
-
-      gauge.data.datasets[0].data = [upto, n-upto]; gauge.update(&#x27;none&#x27;);
-      gtxt.textContent = live ? (Math.round(upto/n*100) + &#x27;%&#x27;) : &#x27;全程&#x27;;
-
-      /* 累计曲线：每 10 单一个点 */
-      var step = 10, lab = [], km = [], lateN = [];
-      var accD = 0, accL = 0;
-      for (var t2=0;t2&lt;upto;t2++){
-        accD += jobs[t2].distance;
-        if (jobs[t2].late &gt; 0) accL++;
-        if ((t2+1) % step === 0 || t2 === upto-1){
-          lab.push(&#x27;#(&#x27; + (t2+1) + &#x27;)&#x27;); km.push(+(accD/1000).toFixed(2)); lateN.push(accL);
-        }
-      }
-      cum.data.labels = lab;
-      cum.data.datasets[0].data = km;
-      cum.data.datasets[1].data = lateN;
-      cum.update(&#x27;none&#x27;);
-
-      var pavg = pSum.map(function(s,i){ return pCnt[i] ? +(s/pCnt[i]).toFixed(0) : 0; });
-      prio.data.datasets[0].data = pavg; prio.update(&#x27;none&#x27;);
-
-      var lateC = 0; for (var z=0;z&lt;upto;z++) if (jobs[z].late&gt;0) lateC++;
-      sub.textContent = (live ? (&#x27;截至第 &#x27; + upto + &#x27; / &#x27; + n + &#x27; 单&#x27;) : (&#x27;全程 &#x27; + n + &#x27; 单&#x27;))
-        + &#x27;：累计 &#x27; + (accD/1000).toFixed(2) + &#x27; km，超时 &#x27; + lateC + &#x27; 单&#x27;;
-    };
-    return sec;
+    return { box:w, canvas:cv, holder:c, title:t };
   }
 
   function assemble(){
@@ -3488,7 +3336,7 @@ const jobs = __D.jobs;
 
     var grid = document.createElement(&#x27;div&#x27;);
     grid.id = &#x27;app-grid&#x27;;
-    grid.style.cssText = &#x27;display:grid;grid-template-columns:calc(100% - 500px) 480px;&#x27;
+    grid.style.cssText = &#x27;display:grid;grid-template-columns:calc(100% - 430px) 410px;&#x27;
       + &#x27;gap:20px;align-items:start;width:100%;box-sizing:border-box&#x27;;
 
     var left = document.createElement(&#x27;div&#x27;);
@@ -3504,32 +3352,176 @@ const jobs = __D.jobs;
       left.appendChild(el);
     });
 
-    var charts = build(D.jobs);
-    right.appendChild(charts);
+    var jobs = D.jobs, n = jobs.length;
+
+    /* ---------- 左下图：累计曲线 + 分位数 ---------- */
+    var leftSec = document.createElement(&#x27;section&#x27;);
+    leftSec.style.cssText = &#x27;display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0 0&#x27;;
+
+    var cu = card(&#x27;累计里程（km，线）与累计超时单数（柱）&#x27;, 150);
+    var cum = new Chart(cu.canvas, {
+      type:&#x27;bar&#x27;,
+      data:{ labels:[], datasets:[
+        { label:&#x27;累计超时单&#x27;, data:[], backgroundColor:&#x27;rgba(226,85,7,0.35)&#x27;, borderRadius:2, order:2, yAxisID:&#x27;y1&#x27; },
+        { label:&#x27;累计 km&#x27;, data:[], type:&#x27;line&#x27;, borderColor:C.blue, backgroundColor:C.blue,
+          borderWidth:2.5, pointRadius:0, tension:.3, order:1, yAxisID:&#x27;y&#x27; } ]},
+      options:{ responsive:true, maintainAspectRatio:false, animation:false,
+        plugins:{ legend:{ labels:{ boxWidth:10, font:{size:11} } } },
+        scales:{ x:{ ticks:{font:{size:10}, maxRotation:0, autoSkip:true, maxTicksLimit:6}, grid:{display:false} },
+                 y:{ position:&#x27;left&#x27;, beginAtZero:true, ticks:{font:{size:10}}, grid:{color:GRID},
+                     title:{ display:true, text:&#x27;km&#x27;, font:{size:9} } },
+                 y1:{ position:&#x27;right&#x27;, beginAtZero:true, ticks:{font:{size:10}, precision:0}, grid:{display:false},
+                      title:{ display:true, text:&#x27;单&#x27;, font:{size:9} } } } }
+    });
+    leftSec.appendChild(cu.box);
+
+    var qc = card(&#x27;等待时间分位数（秒）&#x27;, 150);
+    var q = new Chart(qc.canvas, {
+      type:&#x27;bar&#x27;,
+      data:{ labels:[&#x27;P50&#x27;,&#x27;P90&#x27;,&#x27;P95&#x27;,&#x27;P99&#x27;,&#x27;最大&#x27;],
+        datasets:[{ data:[0,0,0,0,0],
+          backgroundColor:[&#x27;rgba(51,156,255,.55)&#x27;,&#x27;rgba(51,156,255,.7)&#x27;,&#x27;rgb(51,156,255)&#x27;,&#x27;rgb(146,79,247)&#x27;,&#x27;rgb(226,85,7)&#x27;],
+          borderRadius:3 }] },
+      options:{ indexAxis:&#x27;y&#x27;, responsive:true, maintainAspectRatio:false, animation:false,
+        plugins:{ legend:{display:false} },
+        scales:{ x:{ beginAtZero:true, ticks:{font:{size:10}}, grid:{color:GRID} },
+                 y:{ ticks:{font:{size:10}}, grid:{display:false} } } }
+    });
+    leftSec.appendChild(qc.box);
+
+    left.appendChild(leftSec);
+
+    /* ---------- 右栏：进度 + 类型 + 分布 + 优先级 ---------- */
+    var sec = document.createElement(&#x27;section&#x27;);
+    sec.id = &#x27;chart-panel&#x27;;
+    var h = document.createElement(&#x27;h2&#x27;);
+    h.textContent = &#x27;数据图表&#x27;;
+    h.style.cssText = &#x27;font-size:calc(var(--font-size-base) * 1.0);margin:0 0 2px&#x27;;
+    var sub = document.createElement(&#x27;div&#x27;);
+    sub.style.cssText = &#x27;font-size:calc(var(--font-size-base) * .74);color:var(--muted-foreground);margin-bottom:8px&#x27;;
+    sec.appendChild(h); sec.appendChild(sub);
+
+    var row = document.createElement(&#x27;div&#x27;);
+    row.style.cssText = &#x27;display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px&#x27;;
+
+    var g = card(&#x27;完成进度&#x27;, 130);
+    var gauge = new Chart(g.canvas, {
+      type:&#x27;doughnut&#x27;,
+      data:{ labels:[&#x27;已完成&#x27;,&#x27;未完成&#x27;], datasets:[{ data:[0,n], backgroundColor:[C.blue,&#x27;rgba(26,28,31,0.08)&#x27;], borderWidth:0 }] },
+      options:{ responsive:true, maintainAspectRatio:false, cutout:&#x27;72%&#x27;, animation:false,
+        plugins:{ legend:{ display:false } } }
+    });
+    var gtxt = document.createElement(&#x27;div&#x27;);
+    gtxt.style.cssText = &#x27;position:absolute;inset:0;display:flex;align-items:center;justify-content:center;&#x27;
+      + &#x27;font-size:calc(var(--font-size-base) * 1.05);font-weight:600;pointer-events:none&#x27;;
+    gtxt.textContent = &#x27;全程&#x27;;
+    g.holder.appendChild(gtxt);
+    row.appendChild(g.box);
+
+    var k = card(&#x27;任务类型构成&#x27;, 130);
+    var kinds = new Chart(k.canvas, {
+      type:&#x27;doughnut&#x27;,
+      data:{ labels:[&#x27;入库&#x27;,&#x27;出库&#x27;,&#x27;移库&#x27;],
+        datasets:[{ data:[0,0,0], backgroundColor:[C.green,C.orange,C.purple], borderWidth:0 }] },
+      options:{ responsive:true, maintainAspectRatio:false, cutout:&#x27;55%&#x27;, animation:false,
+        plugins:{ legend:{ position:&#x27;bottom&#x27;, labels:{ boxWidth:10, font:{size:10} } } } }
+    });
+    row.appendChild(k.box);
+    sec.appendChild(row);
+
+    var edges = [0,120,300,600,1200,2400,3600,1e9];
+    var labels = [&#x27;0-2分&#x27;,&#x27;2-5分&#x27;,&#x27;5-10分&#x27;,&#x27;10-20分&#x27;,&#x27;20-40分&#x27;,&#x27;40-60分&#x27;,&#x27;&gt;60分&#x27;];
+    var b1 = card(&#x27;等待时间分布（单）&#x27;, 165);
+    var hist = new Chart(b1.canvas, {
+      type:&#x27;bar&#x27;,
+      data:{ labels:labels, datasets:[{ data:new Array(7).fill(0), backgroundColor:C.blue, borderRadius:3 }] },
+      options:{ responsive:true, maintainAspectRatio:false, animation:false,
+        plugins:{ legend:{display:false} },
+        scales:{ x:{ ticks:{font:{size:10}}, grid:{display:false} },
+                 y:{ beginAtZero:true, ticks:{font:{size:10}, precision:0}, grid:{color:GRID} } } }
+    });
+    sec.appendChild(b1.box);
+
+    var b4 = card(&#x27;各优先级：平均等待（柱）与允许窗口（线）&#x27;, 165);
+    var prio = new Chart(b4.canvas, {
+      type:&#x27;bar&#x27;,
+      data:{ labels:[&#x27;P1&#x27;,&#x27;P2&#x27;,&#x27;P3&#x27;,&#x27;P4&#x27;,&#x27;P5&#x27;], datasets:[
+        { label:&#x27;平均等待 s&#x27;, data:[0,0,0,0,0], backgroundColor:&#x27;rgba(0,162,64,0.55)&#x27;, borderRadius:3, order:2 },
+        { label:&#x27;允许窗口 s&#x27;, data:[240,180,120,90,60], type:&#x27;line&#x27;, borderColor:C.orange,
+          backgroundColor:C.orange, borderWidth:2, pointRadius:2, order:1 } ]},
+      options:{ responsive:true, maintainAspectRatio:false, animation:false,
+        plugins:{ legend:{ labels:{ boxWidth:10, font:{size:10} } } },
+        scales:{ x:{ ticks:{font:{size:10}}, grid:{display:false} },
+                 y:{ beginAtZero:true, ticks:{font:{size:9}}, grid:{color:GRID} } } }
+    });
+    sec.appendChild(b4.box);
+
+    right.appendChild(sec);
     right.appendChild(kpi);
     if (agv) right.appendChild(agv);
     if (dec) right.appendChild(dec);
     root.appendChild(grid);
 
-    var sc = document.getElementById(&#x27;robot-scene&#x27;);
-    function fit(){
-      if (!sc) return;
-      var w = sc.clientWidth || 1000;
-      var h = Math.min(Math.max(430, window.innerHeight - 372), Math.round(w * 0.50));
-      sc.style.height = h + &#x27;px&#x27;;
+    /* ---------- 刷新 ---------- */
+    function refresh(upto, live){
+      upto = Math.max(1, Math.min(n, upto|0));
+      var key = upto + &#x27;|&#x27; + (live?1:0);
+      if (sec.__key === key) return;
+      sec.__key = key;
+
+      var cnt = new Array(7).fill(0), kk = {IN:0,OUT:0,MV:0};
+      var waits = [], pSum=[0,0,0,0,0], pCnt=[0,0,0,0,0];
+      for (var i=0;i&lt;upto;i++){
+        var j = jobs[i], w = Math.max(0, j.a - j.r);
+        for (var b=0;b&lt;7;b++){ if (w &gt;= edges[b] &amp;&amp; w &lt; edges[b+1]) { cnt[b]++; break; } }
+        kk[j.k] = (kk[j.k]||0)+1; waits.push(w);
+        pSum[j.p-1] += w; pCnt[j.p-1]++;
+      }
+      waits.sort(function(a,b){return a-b;});
+      function qv(p){ return waits[Math.min(waits.length-1, Math.floor(waits.length*p))]; }
+
+      hist.data.datasets[0].data = cnt; hist.update(&#x27;none&#x27;);
+      kinds.data.datasets[0].data = [kk.IN, kk.OUT, kk.MV]; kinds.update(&#x27;none&#x27;);
+      q.data.datasets[0].data = [qv(.5), qv(.9), qv(.95), qv(.99), waits[waits.length-1]]; q.update(&#x27;none&#x27;);
+
+      gauge.data.datasets[0].data = [upto, n-upto]; gauge.update(&#x27;none&#x27;);
+      gtxt.textContent = live ? (Math.round(upto/n*100) + &#x27;%&#x27;) : &#x27;全程&#x27;;
+
+      var step = 10, lab=[], km=[], lateN=[], accD=0, accL=0;
+      for (var t2=0;t2&lt;upto;t2++){
+        accD += jobs[t2].distance;
+        if (jobs[t2].late &gt; 0) accL++;
+        if ((t2+1) % step === 0 || t2 === upto-1){ lab.push(&#x27;#&#x27;+(t2+1)); km.push(+(accD/1000).toFixed(2)); lateN.push(accL); }
+      }
+      cum.data.labels = lab; cum.data.datasets[0].data = lateN; cum.data.datasets[1].data = km;
+      cum.update(&#x27;none&#x27;);
+
+      prio.data.datasets[0].data = pSum.map(function(s,i){ return pCnt[i] ? +(s/pCnt[i]).toFixed(0) : 0; });
+      prio.update(&#x27;none&#x27;);
+
+      sub.textContent = (live ? (&#x27;截至第 &#x27; + upto + &#x27; / &#x27; + n + &#x27; 单&#x27;) : (&#x27;全程 &#x27; + n + &#x27; 单&#x27;))
+        + &#x27;：累计 &#x27; + (accD/1000).toFixed(2) + &#x27; km，超时 &#x27; + accL + &#x27; 单&#x27;;
     }
-    fit();
-    window.addEventListener(&#x27;resize&#x27;, fit);
 
     var slider = document.getElementById(&#x27;robot-job&#x27;);
     var started = false;
     function tick(){
       var pb = document.getElementById(&#x27;robot-play&#x27;);
       if (pb &amp;&amp; pb.getAttribute(&#x27;aria-pressed&#x27;) === &#x27;true&#x27;) started = true;
-      charts.__refresh(started &amp;&amp; slider ? Number(slider.value) : D.jobs.length, started);
+      refresh(started &amp;&amp; slider ? Number(slider.value) : n, started);
       setTimeout(tick, 300);
     }
     tick();
+
+    var sc = document.getElementById(&#x27;robot-scene&#x27;);
+    function fit(){
+      if (!sc) return;
+      var w = sc.clientWidth || 1000;
+      var h = Math.min(Math.max(330, window.innerHeight - 720), Math.round(w * 0.40));
+      sc.style.height = h + &#x27;px&#x27;;
+    }
+    fit(); window.addEventListener(&#x27;resize&#x27;, fit);
+
     return true;
   }
 
@@ -3537,8 +3529,6 @@ const jobs = __D.jobs;
   (function poll(){ if(!assemble() &amp;&amp; n++ &lt; 150) setTimeout(poll, 150); })();
 })();
 &lt;/script&gt;
-
-
 &lt;/body&gt;
 &lt;/html&gt;
 "></iframe>
