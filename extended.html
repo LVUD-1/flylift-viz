@@ -4156,8 +4156,8 @@ window.__WORKER_GLB='data:model/gltf-binary;base64,Z2xURgIAAADAKwMApGIAAEpTT057I
   /* ---------- 取货点（每条巷道两端） ---------- */
   const STATIONS = [];
   AISLES.forEach((ay, i) => {
-    STATIONS.push({ x: -9.2, y: ay, aisle: i });
-    STATIONS.push({ x: 9.2, y: ay, aisle: i });
+    STATIONS.push({ x: -LEN / 2, y: ay, aisle: i });
+    STATIONS.push({ x: LEN / 2, y: ay, aisle: i });
   });
   const workerBody = new T.MeshStandardMaterial({ color: 0x3b5f8a, roughness: .85 });
   const workerVest = new T.MeshStandardMaterial({ color: 0xe8a33a, roughness: .8 });
@@ -4227,6 +4227,7 @@ window.__WORKER_GLB='data:model/gltf-binary;base64,Z2xURgIAAADAKwMApGIAAEpTT057I
   const workerSpots = [];
   const workerMixers = [];
   function workerSpot(x, y, rot) {
+    return;  // 旧程序化工人已停用
     const g = new T.Group();
     scene.add(g);
     const vestM = new T.MeshStandardMaterial({ color: 0xe8a33a, roughness: .85 });
@@ -4323,6 +4324,8 @@ window.__WORKER_GLB='data:model/gltf-binary;base64,Z2xURgIAAADAKwMApGIAAEpTT057I
     B(0.78, 0.06, 0.18, M.carriage, 0, 0.26, 0.02, car);
     B(0.78, 0.06, 0.18, M.carriage, 0, -0.26, 0.02, car);
     B(0.32, 0.18, 0.72, M.carriage, 0, 0, 0.10, car);
+    B(0.12, 0.10, 0.12, M.lug, 0.30, 0, 0.34, car);
+    B(0.06, 0.06, 0.06, M.carrying, -0.30, 0, 0.34, car);
     const crate = B(0.52, 0.40, 0.34, M.carrying, 0, 0, 0.30, car);
     crate.visible = false;
 
@@ -4330,7 +4333,7 @@ window.__WORKER_GLB='data:model/gltf-binary;base64,Z2xURgIAAADAKwMApGIAAEpTT057I
       g: g, car: car, crate: crate, aisle: ay, cableA: cableA, cableB: cableB,
       phase: (i * CYCLE) / 4,
       pickX: (i % 2 ? 3.4 : -3.4),
-      handX: (i % 2 ? 9.2 : -9.2),
+      handX: (i % 2 ? LEN / 2 : -LEN / 2),
       level: 4 + (i % 4) * 4
     });
   });
@@ -4346,6 +4349,7 @@ window.__WORKER_GLB='data:model/gltf-binary;base64,Z2xURgIAAADAKwMApGIAAEpTT057I
       const w = new T.Mesh(new T.CylinderGeometry(.09, .09, .06, 12), M.lug);
       w.rotation.x = Math.PI / 2; w.position.set(xx, yy, .08); w.castShadow = true; g.add(w);
     }
+    box(0.10, 0.10, 0.10, M.lug, 0.30, 0, 0.34, g);
     const cr = box(0.50, 0.38, 0.30, M.carrying, 0, 0, 0.44, g);
     cr.visible = false;
     agvs.push({
