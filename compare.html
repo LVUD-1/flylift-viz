@@ -3,135 +3,79 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>算法对比大屏 · 飞梯调度</title>
+<title>飞梯调度算法对比</title>
 <style>
   *{box-sizing:border-box;margin:0}
-  html,body{height:100%;overflow:hidden;background:#08090c;color:#f2f5f9;
+  html,body{height:100%;overflow:hidden;background:#07080b;color:#f1f5fa;
     font-family:Inter,"Segoe UI Variable","Microsoft YaHei",system-ui,sans-serif;
     -webkit-font-smoothing:antialiased}
   body::before{content:"";position:fixed;inset:0;pointer-events:none;
-    background:radial-gradient(900px 500px at 20% -10%,rgba(64,120,255,.10),transparent 60%),
-               radial-gradient(700px 400px at 90% 110%,rgba(120,80,255,.08),transparent 60%)}
-  .page{position:relative;height:100%;display:flex;flex-direction:column;padding:28px 36px 24px}
-
-  .head{display:flex;align-items:flex-end;gap:16px;padding-bottom:20px;
-    border-bottom:1px solid rgba(255,255,255,.07)}
-  .head h1{font-size:26px;font-weight:650;letter-spacing:-.025em;line-height:1.1}
-  .head em{font-style:normal;font-size:12.5px;color:#6b7a90;letter-spacing:.01em;padding-bottom:4px}
-  .clock{margin-left:auto;font-size:12px;color:#5c6b80;font-variant-numeric:tabular-nums;
-    letter-spacing:.08em;border:1px solid rgba(255,255,255,.09);border-radius:8px;padding:6px 12px}
-
-  .row{flex:1;display:grid;grid-template-columns:repeat(3,1fr);gap:18px;padding:22px 0 16px}
+    background:radial-gradient(900px 520px at 18% -12%,rgba(64,120,255,.12),transparent 62%),
+               radial-gradient(700px 420px at 88% 112%,rgba(120,80,255,.10),transparent 62%)}
+  .page{position:relative;height:100%;display:flex;flex-direction:column;padding:26px 34px 22px}
+  .head{display:flex;align-items:flex-end;gap:16px;padding-bottom:18px;border-bottom:1px solid rgba(255,255,255,.07)}
+  .head h1{font-size:26px;font-weight:650;letter-spacing:-.025em}
+  .head em{font-style:normal;font-size:12.5px;color:#6b7a90;padding-bottom:4px}
+  .clock{margin-left:auto;font-size:12px;color:#5c6b80;border:1px solid rgba(255,255,255,.09);
+    border-radius:8px;padding:6px 12px;font-variant-numeric:tabular-nums}
+  .row{flex:1;display:grid;grid-template-columns:repeat(3,1fr);gap:18px;padding:20px 0 14px}
   .card{position:relative;border-radius:16px;padding:24px 26px;display:flex;flex-direction:column;
-    background:linear-gradient(180deg,#141821 0%,#0e1218 100%);
+    overflow:hidden;isolation:isolate;
+    background:linear-gradient(180deg,#141821 0%,#0d1116 100%);
     border:1px solid rgba(255,255,255,.07);
-    box-shadow:0 1px 0 rgba(255,255,255,.04) inset,0 20px 50px rgba(0,0,0,.45)}
-  .card::before{content:"";position:absolute;left:0;right:0;top:0;height:2px;border-radius:16px 16px 0 0;
-    background:linear-gradient(90deg,transparent,rgba(255,255,255,.22),transparent)}
-  .card.ours{border-color:rgba(88,152,255,.45);
-    box-shadow:0 1px 0 rgba(255,255,255,.06) inset,0 0 0 1px rgba(88,152,255,.18),
-               0 24px 60px rgba(30,80,180,.22)}
-  .card.ours::before{background:linear-gradient(90deg,transparent,rgba(108,170,255,.85),transparent)}
-  .card.win::after{content:"";position:absolute;inset:0;border-radius:16px;pointer-events:none;
-    box-shadow:inset 0 0 46px rgba(255,205,110,.13)}
-
+    box-shadow:0 1px 0 rgba(255,255,255,.04) inset,0 20px 50px rgba(0,0,0,.5)}
+  .card canvas{position:absolute;inset:0;width:100%;height:100%;z-index:0;opacity:.9;pointer-events:none}
+  .card > *:not(canvas){position:relative;z-index:1}
+  .card.ours{border-color:rgba(88,152,255,.5);
+    box-shadow:0 0 0 1px rgba(88,152,255,.2),0 24px 60px rgba(30,80,180,.24)}
   .name{font-size:19px;font-weight:600;letter-spacing:-.015em}
   .sub{font-size:10.5px;letter-spacing:.19em;color:#5f6f85;margin-top:7px;text-transform:uppercase}
-  .tag{position:absolute;top:22px;right:24px;font-size:10px;letter-spacing:.13em;
-    padding:5px 11px;border-radius:7px;border:1px solid rgba(88,152,255,.5);color:#9cc4ff;
-    background:rgba(88,152,255,.1)}
-  .tag.gold{border-color:rgba(255,205,110,.55);color:#ffd479;background:rgba(255,205,110,.1)}
-
+  .tag{position:absolute;top:22px;right:24px;z-index:2;font-size:10px;letter-spacing:.13em;
+    padding:5px 11px;border-radius:7px;border:1px solid rgba(88,152,255,.55);color:#9cc4ff;
+    background:rgba(88,152,255,.12)}
+  .tag.gold{border-color:rgba(255,205,110,.6);color:#ffd479;background:rgba(255,205,110,.12)}
   .big{margin-top:auto;display:flex;align-items:baseline;gap:9px}
-  .big b{font-size:70px;font-weight:700;letter-spacing:-.045em;font-variant-numeric:tabular-nums;
-    line-height:.95;background:linear-gradient(180deg,#ffffff,#b9c8dd);
+  .big b{font-size:70px;font-weight:700;letter-spacing:-.045em;line-height:.95;
+    font-variant-numeric:tabular-nums;background:linear-gradient(180deg,#fff,#b9c8dd);
     -webkit-background-clip:text;background-clip:text;color:transparent}
-  .card.ours .big b{background:linear-gradient(180deg,#ffffff,#8fb8ff);
+  .card.ours .big b{background:linear-gradient(180deg,#fff,#8fb8ff);
     -webkit-background-clip:text;background-clip:text;color:transparent}
-  .big i{font-style:normal;font-size:13px;color:#6b7a90;letter-spacing:.02em}
-  .cap{font-size:11.5px;letter-spacing:.03em;color:#6b7a90;margin-top:10px}
+  .big i{font-style:normal;font-size:13px;color:#6b7a90}
+  .cap{font-size:11.5px;color:#6b7a90;margin-top:10px}
   .cap span{color:#c3d0e2;font-variant-numeric:tabular-nums}
-
   .mets{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:22px}
-  .mets div{background:rgba(255,255,255,.028);border:1px solid rgba(255,255,255,.05);
+  .mets div{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.05);
     border-radius:11px;padding:12px 14px}
-  .mets span{display:block;font-size:9.5px;letter-spacing:.15em;color:#5f6f85;margin-bottom:6px;
-    text-transform:uppercase}
-  .mets strong{font-size:21px;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
-
-  .bar{margin-top:20px;height:5px;border-radius:99px;background:rgba(255,255,255,.06);overflow:hidden}
+  .mets span{display:block;font-size:9.5px;letter-spacing:.15em;color:#5f6f85;margin-bottom:6px;text-transform:uppercase}
+  .mets strong{font-size:21px;font-weight:600;font-variant-numeric:tabular-nums}
+  .bar{margin-top:20px;height:5px;border-radius:99px;background:rgba(255,255,255,.06);
+    overflow:hidden;position:relative}
   .bar i{display:block;height:100%;width:0;border-radius:99px;
     background:linear-gradient(90deg,#4f7fd8,#9dc0ff);transition:width .25s linear}
   .card.ours .bar i{background:linear-gradient(90deg,#5d9bff,#c5dcff)}
-
-  .foot{display:flex;align-items:center;gap:24px;padding-top:16px;
+  .bar::after{content:"";position:absolute;inset:0;width:30%;
+    background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.45),rgba(255,255,255,0));
+    animation:shimmer 2.4s linear infinite}
+  @keyframes shimmer{0%{transform:translateX(-110%)}100%{transform:translateX(340%)}}
+  .foot{display:flex;align-items:center;gap:24px;padding-top:14px;
     border-top:1px solid rgba(255,255,255,.07);font-size:12px;color:#6b7a90}
   .foot b{color:#dbe6f4;font-weight:600;font-variant-numeric:tabular-nums}
   .foot .dot{width:7px;height:7px;border-radius:50%;background:#4f8dff;
-    box-shadow:0 0 14px rgba(79,141,255,.9)}
+    box-shadow:0 0 14px rgba(79,141,255,.9);animation:blink 2s ease-in-out infinite}
+  @keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
   #verdict b{color:#ffd479}
 
-  /* ===== 动效 ===== */
   @keyframes cardIn{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
   .card{animation:cardIn .65s cubic-bezier(.16,1,.3,1) both}
   #c0{animation-delay:.04s}#c1{animation-delay:.13s}#c2{animation-delay:.22s}
-  @keyframes headIn{from{opacity:0;transform:translateY(-12px)}to{opacity:1;transform:none}}
-  .head{animation:headIn .55s cubic-bezier(.16,1,.3,1) both}
   @keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.12)}100%{transform:scale(1)}}
   .big b.pop{animation:pop .42s cubic-bezier(.16,1,.3,1);display:inline-block}
-  @keyframes shimmer{0%{transform:translateX(-110%)}100%{transform:translateX(330%)}}
-  .bar{position:relative}
-  .bar::after{content:"";position:absolute;inset:0;width:32%;
-    background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.5),rgba(255,255,255,0));
-    animation:shimmer 2.4s linear infinite}
   @keyframes glowPulse{0%,100%{box-shadow:0 0 0 1px rgba(88,152,255,.18),0 24px 60px rgba(30,80,180,.16)}
-                       50%{box-shadow:0 0 0 1px rgba(88,152,255,.4),0 24px 70px rgba(30,80,180,.34)}}
-  .card.ours{animation:cardIn .65s cubic-bezier(.16,1,.3,1) .13s both,glowPulse 5.5s ease-in-out 1s infinite}
+                       50%{box-shadow:0 0 0 1px rgba(88,152,255,.45),0 24px 74px rgba(30,80,180,.4)}}
+  .card.ours{animation:cardIn .65s cubic-bezier(.16,1,.3,1) .13s both,glowPulse 5s ease-in-out 1s infinite}
   @keyframes winIn{0%{transform:scale(1)}45%{transform:scale(1.015);filter:brightness(1.2)}100%{transform:scale(1);filter:none}}
   .card.win{animation:winIn .9s cubic-bezier(.16,1,.3,1)}
-  @keyframes verdictIn{from{opacity:0;transform:translateX(-8px)}to{opacity:1;transform:none}}
-  #verdict{animation:verdictIn .5s ease both}
   @media (prefers-reduced-motion:reduce){*{animation:none!important}}
-
-  /* ===== 卡片独有动效 ===== */
-  /* A：旋转渐变描边 */
-  @keyframes spinBorder { to { transform: rotate(360deg); } }
-  #c0 { position: relative; overflow: hidden; }
-  #c0::after {
-    content: ''; position: absolute; z-index: 0; left: 50%; top: 50%;
-    width: 160%; padding-bottom: 160%; margin: -80% 0 0 -80%;
-    background: conic-gradient(from 0deg, transparent 0 78%, rgba(90,160,255,.55) 88%, transparent 100%);
-    animation: spinBorder 7s linear infinite;
-  }
-  #c0 > * { position: relative; z-index: 1; }
-
-  /* B：粒子轨道 + 呼吸 */
-  #c1 { position: relative; overflow: hidden; isolation: isolate; }
-  #c1 canvas.fx { position: absolute; inset: 0; width: 100%; height: 100%;
-    z-index: 0; pointer-events: none; opacity: .85; }
-  #c1 > * { position: relative; z-index: 1; }
-  .tag { position: absolute !important; top: 22px; right: 24px; }
-
-  /* C：扫描线 + 数字翻转 */
-  #c2 { position: relative; overflow: hidden; }
-  #c2::after {
-    content: ''; position: absolute; left: 0; right: 0; height: 80px; z-index: 0; opacity: .7;
-    background: linear-gradient(180deg, rgba(120,180,255,0), rgba(120,180,255,.10), rgba(120,180,255,0));
-    animation: scanDown 4.5s cubic-bezier(.5,0,.5,1) infinite;
-  }
-  @keyframes scanDown {
-    0%   { transform: translateY(-140px); opacity: 0; }
-    15%  { opacity: 1; }
-    85%  { opacity: 1; }
-    100% { transform: translateY(560px); opacity: 0; }
-  }
-  #c2 > * { position: relative; z-index: 1; }
-  @keyframes flipIn {
-    0%   { transform: perspective(400px) rotateX(-88deg); opacity: 0; }
-    60%  { transform: perspective(400px) rotateX(12deg); opacity: 1; }
-    100% { transform: perspective(400px) rotateX(0); }
-  }
-  .big b.flip { animation: flipIn .5s cubic-bezier(.16,1,.3,1); display: inline-block; }
 </style>
 </head>
 <body>
@@ -143,40 +87,31 @@
   </div>
 
   <div class="row">
-    <div class="card" id="c0">
-      <div class="name">NN 最近邻</div>
-      <div class="sub">Nearest Neighbour</div>
+    <div class="card" id="c0"><canvas class="fx"></canvas>
+      <div class="name">NN 最近邻</div><div class="sub">Nearest Neighbour</div>
       <div class="big"><b id="l0">0</b><i>单超时</i></div>
       <div class="cap">累计里程 <span id="d0">0.00</span> km</div>
-      <div class="mets">
-        <div><span>已完成</span><strong id="p0">0 / 360</strong></div>
-        <div><span>平均等待</span><strong id="w0">0 s</strong></div>
-      </div>
+      <div class="mets"><div><span>已完成</span><strong id="p0">0 / 360</strong></div>
+        <div><span>平均等待</span><strong id="w0">0 s</strong></div></div>
       <div class="bar"><i id="b0"></i></div>
     </div>
 
-    <div class="card ours" id="c1">
+    <div class="card ours" id="c1"><canvas class="fx"></canvas>
       <div class="tag" id="t1">本算法</div>
-      <div class="name">混合 γ = 0.5</div>
-      <div class="sub">Hybrid Dispatch</div>
+      <div class="name">混合 γ = 0.5</div><div class="sub">Hybrid Dispatch</div>
       <div class="big"><b id="l1">0</b><i>单超时</i></div>
       <div class="cap">累计里程 <span id="d1">0.00</span> km</div>
-      <div class="mets">
-        <div><span>已完成</span><strong id="p1">0 / 360</strong></div>
-        <div><span>平均等待</span><strong id="w1">0 s</strong></div>
-      </div>
+      <div class="mets"><div><span>已完成</span><strong id="p1">0 / 360</strong></div>
+        <div><span>平均等待</span><strong id="w1">0 s</strong></div></div>
       <div class="bar"><i id="b1"></i></div>
     </div>
 
-    <div class="card" id="c2">
-      <div class="name">SPT 最短处理</div>
-      <div class="sub">Shortest Processing</div>
+    <div class="card" id="c2"><canvas class="fx"></canvas>
+      <div class="name">SPT 最短处理</div><div class="sub">Shortest Processing</div>
       <div class="big"><b id="l2">0</b><i>单超时</i></div>
       <div class="cap">累计里程 <span id="d2">0.00</span> km</div>
-      <div class="mets">
-        <div><span>已完成</span><strong id="p2">0 / 360</strong></div>
-        <div><span>平均等待</span><strong id="w2">0 s</strong></div>
-      </div>
+      <div class="mets"><div><span>已完成</span><strong id="p2">0 / 360</strong></div>
+        <div><span>平均等待</span><strong id="w2">0 s</strong></div></div>
       <div class="bar"><i id="b2"></i></div>
     </div>
   </div>
@@ -193,206 +128,163 @@
 <script>
 (function () {
   var N = 360, COLS = 40, LEVS = 16, V = 2.0, PICK = 3.7, PLACE = 2.75;
-
-  function rng(seed) { var s = seed >>> 0; return function () { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; }
+  function rng(seed){var s=seed>>>0;return function(){s=(s*1664525+1013904223)>>>0;return s/4294967296;};}
   var R = rng(20261121), TASKS = [];
-  for (var i = 0; i < N; i++) TASKS.push({ col: Math.floor(R() * COLS), lev: Math.floor(R() * LEVS), due: 5 * (i + 1) });
+  for (var i=0;i<N;i++) TASKS.push({col:Math.floor(R()*COLS),lev:Math.floor(R()*LEVS),due:5*(i+1)});
 
-  function make(rule) {
-    var pend = TASKS.map(function (t) { return { col: t.col, lev: t.lev, due: t.due }; });
-    return { rule: rule, pend: pend, col: 0, lev: 0, time: 0, dist: 0, late: 0, done: 0,
-             waitSum: 0, target: null, moving: 0, serving: 0, finished: false };
+  function make(rule){
+    return {rule:rule,pend:TASKS.map(function(t){return{col:t.col,lev:t.lev,due:t.due};}),
+            col:0,lev:0,time:0,dist:0,late:0,done:0,waitSum:0,target:null,moving:0,serving:0,finished:false};
   }
+  var E=[make('nn'),make('mix'),make('spt')];
 
-  var E = [make('nn'), make('mix'), make('spt')];
-
-  function pick(e) {
-    if (!e.pend.length) return null;
-    var bi = 0, bv = Infinity;
-    for (var k = 0; k < e.pend.length; k++) {
-      var t = e.pend[k], d = Math.abs(t.col - e.col) * 0.44;
-      var v = e.rule === 'nn' ? d
-            : e.rule === 'spt' ? (t.due - e.time)
-            : d + 0.5 * (d + Math.abs(t.lev - e.lev) * 0.35 + 4.5);
-      if (v < bv) { bv = v; bi = k; }
+  function pick(e){
+    if(!e.pend.length) return null;
+    var bi=0,bv=Infinity;
+    for(var k=0;k<e.pend.length;k++){
+      var t=e.pend[k], d=Math.abs(t.col-e.col)*0.44;
+      var v = e.rule==='nn'?d : e.rule==='spt'?(t.due-e.time) : d+0.5*(d+Math.abs(t.lev-e.lev)*0.35+4.5);
+      if(v<bv){bv=v;bi=k;}
     }
-    return e.pend.splice(bi, 1)[0];
+    return e.pend.splice(bi,1)[0];
   }
-
-  function step(e, dt) {
-    if (e.finished) return;
-    e.time += dt;
-    if (!e.target) {
-      var n = pick(e);
-      if (!n) { e.finished = true; return; }
-      e.target = n;
-      e.moving = Math.abs(n.col - e.col) * 0.44 + Math.abs(n.lev - e.lev) * 0.35;
+  function step(e,dt){
+    if(e.finished) return;
+    e.time+=dt;
+    if(!e.target){
+      var n=pick(e); if(!n){e.finished=true;return;}
+      e.target=n; e.moving=Math.abs(n.col-e.col)*0.44+Math.abs(n.lev-e.lev)*0.35;
     }
-    if (e.moving > 0) {
-      var mv = Math.min(e.moving, V * dt), total = e.moving;
-      if (total > 0) {
-        var dc = (e.target.col - e.col), dl = (e.target.lev - e.lev);
-        var tc = Math.abs(dc) * 0.44, tl = Math.abs(dl) * 0.35, sum = tc + tl || 1;
-        var f = mv / sum;
-        e.col += dc * f; e.lev += dl * f;
+    if(e.moving>0){
+      var mv=Math.min(e.moving,V*dt), total=e.moving;
+      if(total>0){
+        var dc=e.target.col-e.col, dl=e.target.lev-e.lev;
+        var sum=Math.abs(dc)*0.44+Math.abs(dl)*0.35||1, f=mv/sum;
+        e.col+=dc*f; e.lev+=dl*f;
       }
-      e.moving -= mv; e.dist += mv;
-      return;
+      e.moving-=mv; e.dist+=mv; return;
     }
-    e.serving += dt;
-    if (e.serving >= PICK + PLACE) {
-      e.serving = 0; e.done++;
-      e.waitSum += Math.max(0, e.time - e.target.due);
-      if (e.time > e.target.due) e.late++;
-      e.target = null;
+    e.serving+=dt;
+    if(e.serving>=PICK+PLACE){
+      e.serving=0; e.done++;
+      e.waitSum+=Math.max(0,e.time-e.target.due);
+      if(e.time>e.target.due) e.late++;
+      e.target=null;
     }
   }
 
-  var ids = [['l0', 'd0', 'p0', 'w0', 'b0'], ['l1', 'd1', 'p1', 'w1', 'b1'], ['l2', 'd2', 'p2', 'w2', 'b2']];
-  var SPEED = 60, last = performance.now(), acc = 0, verdictShown = false;
+  /* ---------- 三种专属特效 ---------- */
+  function fxWave(cv){                    // A：透视波纹网格
+    var ctx=cv.getContext('2d'), t=0;
+    return function(dt,w,h){
+      t+=dt;
+      ctx.clearRect(0,0,w,h);
+      ctx.strokeStyle='rgba(90,160,255,.22)'; ctx.lineWidth=1;
+      for(var i=0;i<14;i++){
+        ctx.beginPath();
+        for(var x=0;x<=w;x+=8){
+          var y=h*0.25+i*(h*0.055)+Math.sin(x*0.012+t*1.3+i*0.5)*10;
+          x===0?ctx.moveTo(x,y):ctx.lineTo(x,y);
+        }
+        ctx.stroke();
+      }
+    };
+  }
+  function fxOrbit(cv){                   // B：星座粒子
+    var ctx=cv.getContext('2d'), pts=[], t=0;
+    for(var i=0;i<40;i++) pts.push({a:Math.random()*6.28,r:.12+Math.random()*.4,s:.12+Math.random()*.3,z:1+Math.random()*2});
+    return function(dt,w,h){
+      t+=dt; ctx.clearRect(0,0,w,h);
+      var cx=w*.72, cy=h*.3, base=Math.min(w,h);
+      for(var i=0;i<pts.length;i++){
+        var p=pts[i]; p.a+=dt*p.s;
+        p.x=cx+Math.cos(p.a)*base*p.r; p.y=cy+Math.sin(p.a)*base*p.r*.55;
+      }
+      for(var i=0;i<pts.length;i++)for(var j=i+1;j<pts.length;j++){
+        var a=pts[i],b=pts[j],dx=a.x-b.x,dy=a.y-b.y,d2=dx*dx+dy*dy;
+        if(d2<(base*.10)*(base*.10)){
+          ctx.strokeStyle='rgba(120,180,255,'+(0.28*(1-d2/(base*.1*base*.1))).toFixed(3)+')';
+          ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();
+        }
+      }
+      for(var i=0;i<pts.length;i++){
+        ctx.beginPath();ctx.arc(pts[i].x,pts[i].y,pts[i].z,0,6.283);
+        ctx.fillStyle='rgba(150,200,255,.75)';ctx.fill();
+      }
+    };
+  }
+  function fxRain(cv){                    // C：数据雨
+    var ctx=cv.getContext('2d'), cols=[];
+    return function(dt,w,h){
+      var n=Math.floor(w/14);
+      if(cols.length!==n){cols=[];for(var i=0;i<n;i++)cols.push({y:Math.random()*h,s:60+Math.random()*120});}
+      ctx.fillStyle='rgba(7,8,11,.20)';ctx.fillRect(0,0,w,h);
+      ctx.fillStyle='rgba(120,180,255,.55)';
+      for(var i=0;i<cols.length;i++){
+        var c=cols[i]; c.y+=c.s*dt;
+        if(c.y>h){c.y=-20;c.s=60+Math.random()*120;}
+        ctx.fillRect(i*14,c.y,2,10);
+      }
+    };
+  }
 
-  function loop(now) {
-    var dtReal = Math.min((now - last) / 1000, 0.05); last = now;
-    acc += dtReal * SPEED;
-    var slice = Math.min(acc, 2); acc -= slice;
+  var FX=[
+    {cv:document.querySelector('#c0 canvas'), f:null},
+    {cv:document.querySelector('#c1 canvas'), f:null},
+    {cv:document.querySelector('#c2 canvas'), f:null}
+  ];
+  FX[0].f=fxWave(FX[0].cv); FX[1].f=fxOrbit(FX[1].cv); FX[2].f=fxRain(FX[2].cv);
 
-    E.forEach(function (e, i) {
-      step(e, slice);
-      var id = ids[i];
-      document.getElementById(id[0]).textContent = e.late;
-      document.getElementById(id[1]).textContent = (e.dist / 1000).toFixed(2);
-      document.getElementById(id[2]).textContent = e.done + ' / 360';
-      document.getElementById(id[3]).textContent = (e.done ? Math.round(e.waitSum / e.done) : 0) + ' s';
-      document.getElementById(id[4]).style.width = (e.done / 360 * 100) + '%';
+  var ids=[['l0','d0','p0','w0','b0'],['l1','d1','p1','w1','b1'],['l2','d2','p2','w2','b2']];
+  var SPEED=60,last=performance.now(),acc=0,verdictShown=false;
+  var prev={};
+
+  function loop(now){
+    requestAnimationFrame(loop);
+    var dtReal=Math.min((now-last)/1000,0.05); last=now;
+    acc+=dtReal*SPEED;
+    var slice=Math.min(acc,2); acc-=slice;
+
+    FX.forEach(function(it){
+      var cv=it.cv;
+      var w=cv.clientWidth||300, h=cv.clientHeight||400, dpr=Math.min(devicePixelRatio||1,2);
+      if(cv.width!==Math.round(w*dpr)||cv.height!==Math.round(h*dpr)){
+        cv.width=Math.round(w*dpr); cv.height=Math.round(h*dpr);
+        cv.getContext('2d').setTransform(dpr,0,0,dpr,0,0);
+      }
+      it.f(dtReal, w, h);
     });
 
-    var t = Math.max(E[0].time, E[1].time, E[2].time);
-    document.getElementById('clock').textContent = 'T+' + String(Math.round(t)).padStart(4, '0') + ' s';
-    document.getElementById('simt').textContent = Math.round(t);
+    E.forEach(function(e,i){
+      step(e,slice);
+      var id=ids[i];
+      var lEl=document.getElementById(id[0]);
+      if(prev[id[0]]!==undefined && prev[id[0]]!==String(e.late)){
+        lEl.classList.remove('pop'); void lEl.offsetWidth; lEl.classList.add('pop');
+      }
+      prev[id[0]]=String(e.late);
+      lEl.textContent=e.late;
+      document.getElementById(id[1]).textContent=(e.dist/1000).toFixed(2);
+      document.getElementById(id[2]).textContent=e.done+' / 360';
+      document.getElementById(id[3]).textContent=(e.done?Math.round(e.waitSum/e.done):0)+' s';
+      document.getElementById(id[4]).style.width=(e.done/360*100)+'%';
+    });
 
-    if (!verdictShown && E.every(function (e) { return e.finished; })) {
-      verdictShown = true;
-      var order = E.map(function (e, i) { return { i: i, late: e.late, dist: e.dist }; })
-                   .sort(function (a, b) { return a.late - b.late || a.dist - b.dist; });
-      var winIdx = order[0].i;
-      document.getElementById('c' + winIdx).classList.add('win');
-      var tag = document.getElementById('t1');
-      var names = ['NN 最近邻', '混合 γ=0.5', 'SPT 最短处理'];
-      document.getElementById('verdict').innerHTML =
-        '最优：<b>' + names[winIdx] + '</b>（超时 ' + E[winIdx].late + ' 单）';
-      if (winIdx === 1) { tag.textContent = '本算法 · 最优'; tag.classList.add('gold'); }
-      else { document.getElementById('c1').querySelector('.tag').textContent = '本算法'; }
+    var t=Math.max(E[0].time,E[1].time,E[2].time);
+    document.getElementById('clock').textContent='T+'+String(Math.round(t)).padStart(4,'0')+' s';
+    document.getElementById('simt').textContent=Math.round(t);
+
+    if(!verdictShown && E.every(function(e){return e.finished;})){
+      verdictShown=true;
+      var order=E.map(function(e,i){return{i:i,late:e.late,dist:e.dist};})
+                 .sort(function(a,b){return a.late-b.late||a.dist-b.dist;});
+      var w2=order[0].i, names=['NN 最近邻','混合 γ=0.5','SPT 最短处理'];
+      document.getElementById('c'+w2).classList.add('win');
+      document.getElementById('verdict').innerHTML='最优：<b>'+names[w2]+'</b>（超时 '+E[w2].late+' 单）';
+      if(w2===1){var t1=document.getElementById('t1');t1.textContent='本算法 · 最优';t1.classList.add('gold');}
     }
-    requestAnimationFrame(loop);
   }
   requestAnimationFrame(loop);
-})();
-</script>
-
-<script>
-(function () {
-  var prev = {};
-  function watch(id) {
-    var el = document.getElementById(id);
-    if (!el) return;
-    new MutationObserver(function () {
-      var v = el.textContent;
-      if (prev[id] !== undefined && prev[id] !== v) {
-        el.classList.remove('pop');
-        void el.offsetWidth;
-        el.classList.add('pop');
-      }
-      prev[id] = v;
-    }).observe(el, { childList: true, characterData: true, subtree: true });
-  }
-  ['l0', 'l1', 'l2'].forEach(watch);
-})();
-</script>
-
-<script src="https://unpkg.com/vanilla-tilt@1.8.1/dist/vanilla-tilt.min.js"></script>
-<script>
-(function () {
-  // A：悬停 3D 倾斜
-  if (window.VanillaTilt) {
-    VanillaTilt.init(document.getElementById('c0'), {
-      max: 6, speed: 500, glare: true, 'max-glare': 0.12, scale: 1.01
-    });
-    VanillaTilt.init(document.getElementById('c2'), {
-      max: 4, speed: 400, glare: false, scale: 1.005
-    });
-  }
-
-  // B：本算法卡片里的粒子轨道
-  var host = document.getElementById('c1');
-  var cv = document.createElement('canvas');
-  cv.className = 'fx';
-  host.insertBefore(cv, host.firstChild);
-  var ctx = cv.getContext('2d');
-  var W = 0, H = 0, dots = [], t0 = performance.now();
-
-  function size() {
-    W = cv.width = cv.clientWidth * (devicePixelRatio || 1);
-    H = cv.height = cv.clientHeight * (devicePixelRatio || 1);
-  }
-  for (var i = 0; i < 46; i++) {
-    dots.push({ a: Math.random() * Math.PI * 2, r: 0.18 + Math.random() * 0.42,
-                s: 0.15 + Math.random() * 0.35, sz: 1 + Math.random() * 2.2 });
-  }
-
-  function draw(now) {
-    var dt = (now - t0) / 1000; t0 = now;
-    if (cv.clientWidth && (cv.width !== cv.clientWidth * (devicePixelRatio || 1))) size();
-    if (!W) { requestAnimationFrame(draw); return; }
-    ctx.clearRect(0, 0, W, H);
-    var cx = W * 0.78, cy = H * 0.26, base = Math.min(W, H);
-    for (var i = 0; i < dots.length; i++) {
-      var d = dots[i];
-      d.a += dt * d.s;
-      var x = cx + Math.cos(d.a) * base * d.r;
-      var y = cy + Math.sin(d.a) * base * d.r * 0.55;
-      var alpha = 0.25 + 0.55 * (0.5 + 0.5 * Math.sin(d.a * 1.7));
-      ctx.beginPath();
-      ctx.arc(x, y, d.sz * (devicePixelRatio || 1), 0, Math.PI * 2);
-      ctx.fillStyle = 'rgba(120,180,255,' + alpha.toFixed(2) + ')';
-      ctx.fill();
-    }
-    requestAnimationFrame(draw);
-  }
-  size();
-  addEventListener('resize', size);
-  requestAnimationFrame(draw);
-
-  // C：数字翻转（改为 flip 类）
-  var prev = {};
-  ['l2'].forEach(function (id) {
-    var el = document.getElementById(id);
-    if (!el) return;
-    new MutationObserver(function () {
-      var v = el.textContent;
-      if (prev[id] !== undefined && prev[id] !== v) {
-        el.classList.remove('flip');
-        void el.offsetWidth;
-        el.classList.add('flip');
-      }
-      prev[id] = v;
-    }).observe(el, { childList: true, characterData: true, subtree: true });
-  });
-
-  // A：数字改用 anime.js 风格的回弹（纯 CSS 已有 pop，这里给 A 单独一个大弹跳）
-  var prevA = {};
-  var la = document.getElementById('l0');
-  if (la) {
-    new MutationObserver(function () {
-      var v = la.textContent;
-      if (prevA.v !== undefined && prevA.v !== v) {
-        la.animate(
-          [{ transform: 'scale(1)' }, { transform: 'scale(1.22)' }, { transform: 'scale(1)' }],
-          { duration: 420, easing: 'cubic-bezier(.16,1,.3,1)' }
-        );
-      }
-      prevA.v = v;
-    }).observe(la, { childList: true, characterData: true, subtree: true });
-  }
 })();
 </script>
 </body>
