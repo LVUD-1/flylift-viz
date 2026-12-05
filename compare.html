@@ -163,6 +163,24 @@
   .mini div{font-size:14px !important}
   .verdict{font-size:16px !important;line-height:2 !important}
   .p-foot button{font-size:13px !important;padding:12px 30px !important}
+
+  /* ===== 丰富评估 ===== */
+  .tbl{position:relative;margin-top:22px;border-radius:12px;overflow:hidden;
+    border:1px solid rgba(255,255,255,.07);opacity:0;transform:translateY(12px)}
+  .tbl.in{animation:cardUp .5s .5s cubic-bezier(.16,1,.3,1) forwards}
+  .tbl table{width:100%;border-collapse:collapse;font-size:14px}
+  .tbl th,.tbl td{padding:12px 16px;text-align:right}
+  .tbl th{background:rgba(255,255,255,.05);font-size:12px;letter-spacing:.12em;color:#7d93b0;
+    font-weight:500;text-transform:uppercase}
+  .tbl th:first-child,.tbl td:first-child{text-align:left;color:#93a8c4}
+  .tbl tr+tr td{border-top:1px solid rgba(255,255,255,.05)}
+  .tbl td.best{color:#7ee2a8;font-weight:600}
+  .tbl td.worst{color:#ff8f7a}
+  .notes{position:relative;margin-top:20px;display:flex;flex-direction:column;gap:9px}
+  .notes p{margin:0;font-size:14px;line-height:1.9;color:#c3d5ec;
+    opacity:0;transform:translateX(-10px)}
+  .notes p.in{animation:cardUp .45s cubic-bezier(.16,1,.3,1) forwards}
+  .notes p b{color:#8fc0ff}
 </style>
 </head>
 <body>
@@ -229,7 +247,7 @@
 
   function make(rule){
     return {rule:rule,pend:TASKS.map(function(t){return{col:t.col,lev:t.lev,due:t.due};}),
-            col:0,lev:0,time:0,dist:0,late:0,done:0,waitSum:0,target:null,moving:0,serving:0,finished:false};
+            col:0,lev:0,time:0,dist:0,late:0,done:0,waitSum:0,waits:[],target:null,moving:0,serving:0,finished:false};
   }
   var E=[make('nn'),make('mix'),make('spt')];
 
@@ -262,7 +280,8 @@
     e.serving+=dt;
     if(e.serving>=PICK+PLACE){
       e.serving=0; e.done++;
-      e.waitSum+=Math.max(0,e.time-e.target.due);
+      var __w=Math.max(0,e.time-e.target.due);
+      e.waitSum+=__w; e.waits.push(__w);
       if(e.time>e.target.due) e.late++;
       e.target=null;
     }
@@ -393,6 +412,7 @@
 </script>
 
 
+
 <script>
 (function () {
   var box = document.createElement('div');
@@ -402,72 +422,124 @@
       '<div class="p-head"><h2>综合评估</h2><span class="tagline">Evaluation</span></div>' +
       '<div class="p-sub">超时控制 50% · 平均等待 30% · 行走距离 20%（归一化加权）</div>' +
       '<div class="cards3" id="rcards"></div>' +
+      '<div class="tbl" id="rtbl"></div>' +
+      '<div class="notes" id="rnotes"></div>' +
       '<div class="verdict" id="rverdict"></div>' +
       '<div class="p-foot"><button id="rclose">关闭</button></div>' +
     '</div>';
   document.body.appendChild(box);
   document.getElementById('rclose').onclick = function () { box.classList.remove('on'); };
 
+  function p95(arr) {
+    if (!arr.length) return 0;
+    var a = arr.slice().sort(function (x, y) { return x - y; });
+    return a[Math.min(a.length - 1, Math.floor(a.length * 0.95))];
+  }
   function ring(score, win) {
-    var r = 50, c = 2 * Math.PI * r;
-    var col = win ? '#ffd479' : '#6aa8ff';
+    var r = 50, c = 2 * Math.PI * r, col = win ? '#ffd479' : '#6aa8ff';
     return '<div class="ring"><svg width="118" height="118">' +
-      '<defs><linearGradient id="g' + score + '" x1="0" y1="0" x2="1" y2="1">' +
+      '<defs><linearGradient id="gg' + score + '" x1="0" y1="0" x2="1" y2="1">' +
       '<stop offset="0%" stop-color="' + col + '"/><stop offset="100%" stop-color="' +
       (win ? '#ff9f43' : '#9dc0ff') + '"/></linearGradient></defs>' +
       '<circle class="bgc" cx="59" cy="59" r="' + r + '" fill="none" stroke-width="8"/>' +
       '<circle class="fgc" cx="59" cy="59" r="' + r + '" fill="none" stroke-width="8" ' +
-      'stroke="url(#g' + score + ')" stroke-dasharray="' + c.toFixed(1) + '" ' +
+      'stroke="url(#gg' + score + ')" stroke-dasharray="' + c.toFixed(1) + '" ' +
       'stroke-dashoffset="' + c.toFixed(1) + '" data-c="' + c.toFixed(1) + '" data-s="' + score + '"/>' +
       '</svg><div class="val">0</div></div>';
   }
 
   window.__showReport = function (E, names, winIdx) {
-    var maxLate = Math.max.apply(null, E.map(function (e) { return e.late; })) || 1;
-    var maxWait = Math.max.apply(null, E.map(function (e) { return e.done ? e.waitSum / e.done : 0; })) || 1;
-    var maxDist = Math.max.apply(null, E.map(function (e) { return e.dist; })) || 1;
-
-    var scored = E.map(function (e, i) {
+    var M = E.map(function (e) {
+      var waits = e.waits || [];
       var w = e.done ? e.waitSum / e.done : 0;
-      var s = 1 - (0.5 * (e.late / maxLate) + 0.3 * (w / maxWait) + 0.2 * (e.dist / maxDist));
-      return { i: i, score: Math.max(0, Math.round(s * 100)), late: e.late, wait: Math.round(w), dist: (e.dist / 1000).toFixed(2) };
+      return {
+        late: e.late, wait: Math.round(w), p95: Math.round(p95(waits)),
+        maxW: Math.round(Math.max.apply(null, waits.concat([0]))),
+        dist: e.dist / 1000, finish: Math.round(e.time), done: e.done
+      };
+    });
+    var maxs = {
+      late: Math.max.apply(null, M.map(function (m) { return m.late; })) || 1,
+      wait: Math.max.apply(null, M.map(function (m) { return m.wait; })) || 1,
+      dist: Math.max.apply(null, M.map(function (m) { return m.dist; })) || 1,
+      finish: Math.max.apply(null, M.map(function (m) { return m.finish; })) || 1
+    };
+    var scored = M.map(function (m) {
+      var s = 1 - (0.5 * (m.late / maxs.late) + 0.3 * (m.wait / maxs.wait) + 0.2 * (m.dist / maxs.dist));
+      return Object.assign({}, m, { score: Math.max(0, Math.round(s * 100)) });
     });
     var order = scored.slice().sort(function (a, b) { return b.score - a.score; });
-    var rankOf = {};
-    order.forEach(function (o, k) { rankOf[o.i] = k + 1; });
+    var rankOf = {}; order.forEach(function (o, k) { rankOf[o.i] = k + 1; });
+    scored.forEach(function (o, i) { o.i = i; });
 
-    var html = '';
+    var cards = '';
     scored.forEach(function (o, i) {
       var win = o.i === winIdx;
-      html += '<div class="rc' + (win ? ' win' : '') + '" style="animation-delay:' + (0.1 + i * 0.13) + 's">' +
-        '<div class="rank">NO.' + rankOf[o.i] + '</div>' +
-        '<div class="nm">' + names[o.i] + '</div>' +
-        ring(o.score, win) +
-        '<div class="mini">' +
-          '<div><span>超时</span><b>' + o.late + ' 单</b></div>' +
-          '<div><span>平均等待</span><b>' + o.wait + ' s</b></div>' +
-          '<div><span>累计里程</span><b>' + o.dist + ' km</b></div>' +
-        '</div></div>';
+      cards += '<div class="rc' + (win ? ' win' : '') + '" style="animation-delay:' + (0.1 + i * 0.13) + 's">' +
+        '<div class="rank">NO.' + (order.indexOf(scored[i]) + 1) + '</div>' +
+        '<div class="nm">' + names[i] + '</div>' + ring(o.score, win) +
+        '<div class="mini"><div><span>超时</span><b>' + o.late + ' 单</b></div>' +
+        '<div><span>平均等待</span><b>' + o.wait + ' s</b></div>' +
+        '<div><span>累计里程</span><b>' + o.dist.toFixed(2) + ' km</b></div></div></div>';
     });
-    document.getElementById('rcards').innerHTML = html;
+    document.getElementById('rcards').innerHTML = cards;
+
+    function cell(vals, i, fmt, lowerBetter) {
+      var v = vals[i];
+      var sorted = vals.slice().sort(function (a, b) { return a - b; });
+      var best = lowerBetter ? sorted[0] : sorted[sorted.length - 1];
+      var worst = lowerBetter ? sorted[sorted.length - 1] : sorted[0];
+      var cls = v === best ? 'best' : (v === worst ? 'worst' : '');
+      return '<td class="' + cls + '">' + fmt(v) + '</td>';
+    }
+    var rows = [
+      ['超时单数', M.map(function (m) { return m.late; }), function (v) { return v; }],
+      ['平均等待', M.map(function (m) { return m.wait; }), function (v) { return v + ' s'; }],
+      ['P95 等待', M.map(function (m) { return m.p95; }), function (v) { return v + ' s'; }],
+      ['最大等待', M.map(function (m) { return m.maxW; }), function (v) { return v + ' s'; }],
+      ['累计里程', M.map(function (m) { return m.dist; }), function (v) { return v.toFixed(2) + ' km'; }],
+      ['完工时间', M.map(function (m) { return m.finish; }), function (v) { return v + ' s'; }]
+    ];
+    var tb = '<table><thead><tr><th>指标</th><th>' + names[0] + '</th><th>' + names[1] +
+             '</th><th>' + names[2] + '</th></tr></thead><tbody>';
+    rows.forEach(function (r) {
+      tb += '<tr><td>' + r[0] + '</td>' + cell(r[1], 0, r[2], true) + cell(r[1], 1, r[2], true) +
+            cell(r[1], 2, r[2], true) + '</tr>';
+    });
+    tb += '</tbody></table>';
+    document.getElementById('rtbl').innerHTML = tb;
+
+    var best = scored[winIdx];
+    var second = order[1] ? order[1] : null;
+    var notes = [
+      '超时控制：<b>' + names[winIdx] + '</b> ' + best.late + ' 单，' +
+        (second ? '比 ' + names[scored.indexOf(order[1])] + '（' + order[1].late + ' 单）少 ' +
+         (order[1].late - best.late) + ' 单' : '') + '。',
+      '等待质量：平均 ' + best.wait + ' s、P95 ' + best.p95 + ' s，最大 ' + best.maxW + ' s；' +
+        '里程 ' + best.dist.toFixed(2) + ' km，完工 ' + best.finish + ' s。',
+      '综合得分 <b>' + best.score + '</b> 分，' + (second ? '领先第二名 ' + (best.score - order[1].score) + ' 分。' : '')
+    ];
+    document.getElementById('rnotes').innerHTML = notes.map(function (n) { return '<p>' + n + '</p>'; }).join('');
 
     document.getElementById('rverdict').innerHTML =
-      '最优方案 <b>' + names[winIdx] + '</b>：综合得分 <b>' + scored[winIdx].score + '</b> 分，' +
-      '超时 ' + scored[winIdx].late + ' 单、平均等待 ' + scored[winIdx].wait + ' s、累计里程 ' + scored[winIdx].dist + ' km。<br>' +
-      '在本批 360 单上，该策略在超时控制与等待时间上同时取得最优。';
+      '最优方案：<b>' + names[winIdx] + '</b>　超时 ' + best.late + ' 单 · 平均等待 ' + best.wait +
+      ' s · 里程 ' + best.dist.toFixed(2) + ' km';
 
     box.classList.add('on');
 
-    // 依次入场
     setTimeout(function () {
-      var cards = document.querySelectorAll('#rcards .rc');
-      [].forEach.call(cards, function (c, k) {
-        setTimeout(function () { c.classList.add('in'); }, k * 130);
-      });
-      setTimeout(function () { document.getElementById('rverdict').classList.add('in'); }, 600);
-    }, 60);
+      var cs = document.querySelectorAll('#rcards .rc');
+      [].forEach.call(cs, function (c, k) { setTimeout(function () { c.classList.add('in'); }, k * 130); });
+    }, 40);
+    setTimeout(function () {
+      document.getElementById('rtbl').classList.add('in');
+    }, 420);
+    setTimeout(function () {
+      var ps = document.querySelectorAll('#rnotes p');
+      [].forEach.call(ps, function (p, k) { setTimeout(function () { p.classList.add('in'); }, k * 180); });
+    }, 700);
+    setTimeout(function () { document.getElementById('rverdict').classList.add('in'); }, 1150);
 
-    // 环形分数 + 数字滚动
     setTimeout(function () {
       var circles = document.querySelectorAll('#rcards .fgc');
       [].forEach.call(circles, function (c) {
@@ -475,15 +547,15 @@
         c.style.strokeDashoffset = (C * (1 - s)).toFixed(1);
         var val = c.parentNode.parentNode.querySelector('.val');
         var t0 = null, target = Math.round(s * 100);
-        function tick(ts) {
+        (function tick(ts) {
+          if (!ts) ts = performance.now();
           if (!t0) t0 = ts;
           var k = Math.min(1, (ts - t0) / 1000);
           val.textContent = Math.round(target * (1 - Math.pow(1 - k, 3)));
           if (k < 1) requestAnimationFrame(tick);
-        }
-        requestAnimationFrame(tick);
+        })();
       });
-    }, 260);
+    }, 240);
   };
 })();
 </script>
