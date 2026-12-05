@@ -668,11 +668,11 @@
       ['累计里程', M.map(function(m){return m.dist;}), function(v){return v.toFixed(2)+' km';}],
       ['完工时间', M.map(function(m){return m.finish;}), function(v){return v+' s';}],
       ['每小时完成', M.map(function(m){return m.finish?m.done/(m.finish/3600):0;}),
-        function(v){return v.toFixed(0)+' 单/h';}]
+        function(v){return v.toFixed(0)+' 单/h';}, true]
     ];
     var tb='<table><thead><tr><th>指标</th><th>'+names[0]+'</th><th>'+names[1]+'</th><th>'+names[2]+'</th></tr></thead><tbody>';
     rows.forEach(function(r){
-      tb+='<tr><td>'+r[0]+'</td>'+cell(r[1],0,r[2])+cell(r[1],1,r[2])+cell(r[1],2,r[2])+'</tr>';
+      tb+='<tr><td>'+r[0]+'</td>'+cell(r[1],0,r[2],r[3])+cell(r[1],1,r[2],r[3])+cell(r[1],2,r[2],r[3])+'</tr>';
     });
     tb+='</tbody></table>';
     document.getElementById('rtbl').innerHTML=tb;
