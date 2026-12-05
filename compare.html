@@ -77,48 +77,64 @@
   .card.win{animation:winIn .9s cubic-bezier(.16,1,.3,1)}
   @media (prefers-reduced-motion:reduce){*{animation:none!important}}
 
-  /* ===== 综合评估面板 ===== */
-  #report{position:fixed;inset:0;z-index:40;display:none;align-items:center;justify-content:center;
-    background:rgba(4,6,10,.82);backdrop-filter:blur(6px)}
-  #report.on{display:flex}
-  .panel{width:min(920px,92vw);border-radius:20px;padding:34px 38px;
-    background:linear-gradient(180deg,#141a24,#0d1117);
-    border:1px solid rgba(120,170,255,.28);
-    box-shadow:0 40px 120px rgba(0,0,0,.7),0 0 0 1px rgba(120,170,255,.12) inset;
-    animation:panelIn .55s cubic-bezier(.16,1,.3,1) both}
-  @keyframes panelIn{from{opacity:0;transform:translateY(26px) scale(.97)}to{opacity:1;transform:none}}
-  .panel h2{margin:0 0 6px;font-size:22px;font-weight:650;letter-spacing:-.02em}
-  .panel .sub2{font-size:12px;color:#6f83a0;margin-bottom:26px}
-  .rowline{display:grid;grid-template-columns:120px 1fr 92px;align-items:center;gap:14px;
-    margin-bottom:16px;opacity:0;animation:rowIn .5s cubic-bezier(.16,1,.3,1) forwards}
-  @keyframes rowIn{from{opacity:0;transform:translateX(-14px)}to{opacity:1;transform:none}}
-  .rowline b{font-size:13.5px;font-weight:600}
-  .track{height:10px;border-radius:99px;background:rgba(255,255,255,.06);overflow:hidden}
-  .track i{display:block;height:100%;width:0;border-radius:99px;
-    background:linear-gradient(90deg,#4f7fd8,#9dc0ff);transition:width 1s cubic-bezier(.16,1,.3,1)}
-  .rowline.ours b{color:#9fc9ff}
-  .rowline.ours .track i{background:linear-gradient(90deg,#5d9bff,#cfe3ff)}
-  .rowline em{font-style:normal;font-size:13px;color:#a9bdd6;text-align:right;
-    font-variant-numeric:tabular-nums}
-  .verdictbox{margin-top:24px;padding:18px 20px;border-radius:12px;
-    background:rgba(90,160,255,.08);border:1px solid rgba(120,170,255,.25);
-    font-size:14px;line-height:1.9;color:#cfe0f6;opacity:0;animation:rowIn .5s .9s forwards}
-  .verdictbox b{color:#ffd479}
-  .panel .close{margin-top:20px;text-align:right}
-  .panel .close button{appearance:none;cursor:pointer;background:transparent;
-    border:1px solid rgba(150,190,255,.4);color:#bcd4f2;font:inherit;font-size:12px;
-    letter-spacing:.14em;padding:10px 26px;border-radius:999px}
-  .panel .close button:hover{background:rgba(120,175,255,.16)}
 
-  .speed{margin-left:auto;display:flex;align-items:center;gap:8px}
-  .speed span{font-size:11px;color:#5f6f85;letter-spacing:.14em}
-  .seg{display:flex;border:1px solid rgba(255,255,255,.10);border-radius:9px;overflow:hidden}
-  .seg button{appearance:none;border:0;background:transparent;color:#93a7c0;
-    font:inherit;font-size:11.5px;padding:6px 13px;cursor:pointer;transition:.16s}
-  .seg button+button{border-left:1px solid rgba(255,255,255,.08)}
-  .seg button:hover{color:#dbe7f6;background:rgba(120,170,255,.10)}
-  .seg button.on{background:#2f6db3;color:#fff}
-  .clock{margin-left:0}
+  /* ===== 综合评估（重做） ===== */
+  #report{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;
+    background:radial-gradient(60% 60% at 50% 40%,rgba(20,32,54,.72),rgba(3,5,9,.94));
+    backdrop-filter:blur(10px)}
+  #report.on{display:flex}
+  .panel{position:relative;width:min(1060px,94vw);border-radius:22px;padding:34px 38px 28px;
+    background:linear-gradient(180deg,#111722,#0b0f15);
+    border:1px solid rgba(110,165,255,.28);
+    box-shadow:0 50px 140px rgba(0,0,0,.75),0 0 0 1px rgba(110,165,255,.1) inset;
+    animation:panelIn .6s cubic-bezier(.16,1,.3,1) both;overflow:hidden}
+  .panel::before{content:"";position:absolute;left:-30%;top:-60%;width:160%;height:120%;
+    background:conic-gradient(from 180deg at 50% 50%,rgba(70,130,255,.16),transparent 40%);
+    animation:panelSpin 14s linear infinite;pointer-events:none}
+  @keyframes panelSpin{to{transform:rotate(360deg)}}
+  @keyframes panelIn{from{opacity:0;transform:translateY(30px) scale(.965)}to{opacity:1;transform:none}}
+
+  .p-head{position:relative;display:flex;align-items:baseline;gap:14px;margin-bottom:6px}
+  .p-head h2{margin:0;font-size:23px;font-weight:650;letter-spacing:-.02em}
+  .p-head .tagline{font-size:11px;letter-spacing:.22em;color:#6b83a4;text-transform:uppercase}
+  .p-sub{position:relative;font-size:12.5px;color:#6f83a0;margin-bottom:26px}
+
+  .cards3{position:relative;display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+  .rc{position:relative;border-radius:16px;padding:20px 18px 18px;text-align:center;
+    background:rgba(255,255,255,.028);border:1px solid rgba(255,255,255,.06);
+    opacity:0;transform:translateY(18px)}
+  .rc.in{animation:cardUp .55s cubic-bezier(.16,1,.3,1) forwards}
+  @keyframes cardUp{to{opacity:1;transform:none}}
+  .rc.win{border-color:rgba(255,205,110,.55);background:rgba(255,205,110,.055);
+    box-shadow:0 0 0 1px rgba(255,205,110,.18),0 18px 50px rgba(255,180,60,.12)}
+  .rank{position:absolute;top:-12px;left:50%;transform:translateX(-50%);
+    font-size:10px;letter-spacing:.16em;padding:4px 12px;border-radius:999px;
+    background:#1b2433;border:1px solid rgba(255,255,255,.12);color:#9db2cd}
+  .rc.win .rank{background:#3a2b0d;border-color:rgba(255,205,110,.6);color:#ffd479}
+
+  .ring{position:relative;width:118px;height:118px;margin:8px auto 10px}
+  .ring svg{transform:rotate(-90deg)}
+  .ring .bgc{stroke:rgba(255,255,255,.08)}
+  .ring .fgc{stroke:url(#grad);stroke-linecap:round;transition:stroke-dashoffset 1.15s cubic-bezier(.16,1,.3,1)}
+  .ring .val{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+    font-size:28px;font-weight:700;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+
+  .rc .nm{font-size:14px;font-weight:600;margin-bottom:12px}
+  .mini{display:flex;flex-direction:column;gap:7px;margin-top:6px;text-align:left}
+  .mini div{display:flex;justify-content:space-between;font-size:11.5px;color:#8298b3}
+  .mini b{color:#cfe0f6;font-weight:600;font-variant-numeric:tabular-nums}
+
+  .verdict{position:relative;margin-top:24px;padding:16px 20px;border-radius:12px;
+    background:rgba(90,160,255,.075);border:1px solid rgba(120,170,255,.22);
+    font-size:13.5px;line-height:1.95;color:#cfe0f6;
+    opacity:0;transform:translateY(10px)}
+  .verdict.in{animation:cardUp .5s .9s cubic-bezier(.16,1,.3,1) forwards}
+  .verdict b{color:#ffd479}
+  .p-foot{position:relative;margin-top:18px;display:flex;justify-content:flex-end}
+  .p-foot button{appearance:none;cursor:pointer;background:transparent;
+    border:1px solid rgba(150,190,255,.38);color:#bcd4f2;font:inherit;font-size:11.5px;
+    letter-spacing:.16em;padding:10px 26px;border-radius:999px;transition:.2s}
+  .p-foot button:hover{background:rgba(120,175,255,.16);border-color:rgba(180,215,255,.7)}
 </style>
 </head>
 <body>
@@ -348,47 +364,98 @@
 })();
 </script>
 
+
 <script>
 (function () {
   var box = document.createElement('div');
   box.id = 'report';
-  box.innerHTML = '<div class="panel">' +
-    '<h2>综合评估</h2>' +
-    '<div class="sub2">同一批 360 单 · 超时单数、平均等待、总里程三项归一化对比</div>' +
-    '<div id="rrows"></div>' +
-    '<div class="verdictbox" id="rverdict"></div>' +
-    '<div class="close"><button id="rclose">关闭</button></div>' +
+  box.innerHTML =
+    '<div class="panel">' +
+      '<div class="p-head"><h2>综合评估</h2><span class="tagline">Evaluation</span></div>' +
+      '<div class="p-sub">超时控制 50% · 平均等待 30% · 行走距离 20%（归一化加权）</div>' +
+      '<div class="cards3" id="rcards"></div>' +
+      '<div class="verdict" id="rverdict"></div>' +
+      '<div class="p-foot"><button id="rclose">关闭</button></div>' +
     '</div>';
   document.body.appendChild(box);
   document.getElementById('rclose').onclick = function () { box.classList.remove('on'); };
+
+  function ring(score, win) {
+    var r = 50, c = 2 * Math.PI * r;
+    var col = win ? '#ffd479' : '#6aa8ff';
+    return '<div class="ring"><svg width="118" height="118">' +
+      '<defs><linearGradient id="g' + score + '" x1="0" y1="0" x2="1" y2="1">' +
+      '<stop offset="0%" stop-color="' + col + '"/><stop offset="100%" stop-color="' +
+      (win ? '#ff9f43' : '#9dc0ff') + '"/></linearGradient></defs>' +
+      '<circle class="bgc" cx="59" cy="59" r="' + r + '" fill="none" stroke-width="8"/>' +
+      '<circle class="fgc" cx="59" cy="59" r="' + r + '" fill="none" stroke-width="8" ' +
+      'stroke="url(#g' + score + ')" stroke-dasharray="' + c.toFixed(1) + '" ' +
+      'stroke-dashoffset="' + c.toFixed(1) + '" data-c="' + c.toFixed(1) + '" data-s="' + score + '"/>' +
+      '</svg><div class="val">0</div></div>';
+  }
 
   window.__showReport = function (E, names, winIdx) {
     var maxLate = Math.max.apply(null, E.map(function (e) { return e.late; })) || 1;
     var maxWait = Math.max.apply(null, E.map(function (e) { return e.done ? e.waitSum / e.done : 0; })) || 1;
     var maxDist = Math.max.apply(null, E.map(function (e) { return e.dist; })) || 1;
 
-    var rows = '';
-    E.forEach(function (e, i) {
+    var scored = E.map(function (e, i) {
       var w = e.done ? e.waitSum / e.done : 0;
-      var score = 1 - (0.5 * (e.late / maxLate) + 0.3 * (w / maxWait) + 0.2 * (e.dist / maxDist));
-      rows += '<div class="rowline' + (i === winIdx ? ' ours' : '') + '" style="animation-delay:' + (0.12 + i * 0.14) + 's">' +
-        '<b>' + names[i] + '</b>' +
-        '<div class="track"><i data-w="' + Math.max(4, Math.round(score * 100)) + '"></i></div>' +
-        '<em>' + Math.round(score * 100) + ' 分</em>' +
-        '</div>';
+      var s = 1 - (0.5 * (e.late / maxLate) + 0.3 * (w / maxWait) + 0.2 * (e.dist / maxDist));
+      return { i: i, score: Math.max(0, Math.round(s * 100)), late: e.late, wait: Math.round(w), dist: (e.dist / 1000).toFixed(2) };
     });
-    document.getElementById('rrows').innerHTML = rows;
+    var order = scored.slice().sort(function (a, b) { return b.score - a.score; });
+    var rankOf = {};
+    order.forEach(function (o, k) { rankOf[o.i] = k + 1; });
+
+    var html = '';
+    scored.forEach(function (o, i) {
+      var win = o.i === winIdx;
+      html += '<div class="rc' + (win ? ' win' : '') + '" style="animation-delay:' + (0.1 + i * 0.13) + 's">' +
+        '<div class="rank">NO.' + rankOf[o.i] + '</div>' +
+        '<div class="nm">' + names[o.i] + '</div>' +
+        ring(o.score, win) +
+        '<div class="mini">' +
+          '<div><span>超时</span><b>' + o.late + ' 单</b></div>' +
+          '<div><span>平均等待</span><b>' + o.wait + ' s</b></div>' +
+          '<div><span>累计里程</span><b>' + o.dist + ' km</b></div>' +
+        '</div></div>';
+    });
+    document.getElementById('rcards').innerHTML = html;
+
     document.getElementById('rverdict').innerHTML =
-      '最优方案：<b>' + names[winIdx] + '</b>　超时 ' + E[winIdx].late + ' 单 · 平均等待 ' +
-      Math.round(E[winIdx].done ? E[winIdx].waitSum / E[winIdx].done : 0) + ' s · 里程 ' +
-      (E[winIdx].dist / 1000).toFixed(2) + ' km。<br>' +
-      '在本批 360 单上，' + names[winIdx] + ' 的超时控制、等待时间和行走距离综合最优。';
+      '最优方案 <b>' + names[winIdx] + '</b>：综合得分 <b>' + scored[winIdx].score + '</b> 分，' +
+      '超时 ' + scored[winIdx].late + ' 单、平均等待 ' + scored[winIdx].wait + ' s、累计里程 ' + scored[winIdx].dist + ' km。<br>' +
+      '在本批 360 单上，该策略在超时控制与等待时间上同时取得最优。';
 
     box.classList.add('on');
+
+    // 依次入场
     setTimeout(function () {
-      var bars = document.querySelectorAll('#rrows .track i');
-      for (var k = 0; k < bars.length; k++) { bars[k].style.width = bars[k].dataset.w + '%'; }
-    }, 120);
+      var cards = document.querySelectorAll('#rcards .rc');
+      [].forEach.call(cards, function (c, k) {
+        setTimeout(function () { c.classList.add('in'); }, k * 130);
+      });
+      setTimeout(function () { document.getElementById('rverdict').classList.add('in'); }, 600);
+    }, 60);
+
+    // 环形分数 + 数字滚动
+    setTimeout(function () {
+      var circles = document.querySelectorAll('#rcards .fgc');
+      [].forEach.call(circles, function (c) {
+        var s = parseFloat(c.dataset.s) / 100, C = parseFloat(c.dataset.c);
+        c.style.strokeDashoffset = (C * (1 - s)).toFixed(1);
+        var val = c.parentNode.parentNode.querySelector('.val');
+        var t0 = null, target = Math.round(s * 100);
+        function tick(ts) {
+          if (!t0) t0 = ts;
+          var k = Math.min(1, (ts - t0) / 1000);
+          val.textContent = Math.round(target * (1 - Math.pow(1 - k, 3)));
+          if (k < 1) requestAnimationFrame(tick);
+        }
+        requestAnimationFrame(tick);
+      });
+    }, 260);
   };
 })();
 </script>
