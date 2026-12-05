@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>三算法同场对比 · 飞梯调度</title>
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:#0f1318;color:#e8eef7;
+    font-family:"Segoe UI Variable","Microsoft YaHei",sans-serif;overflow:hidden}
+  .top{padding:14px 22px 10px;border-bottom:1px solid rgba(255,255,255,.08);display:flex;
+    align-items:baseline;gap:16px}
+  .top h1{margin:0;font-size:17px;font-weight:600;letter-spacing:-.01em}
+  .top span{font-size:12px;color:#8ea6c4}
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;height:calc(100% - 58px);
+    padding:14px 18px 18px}
+  .card{position:relative;border:1px solid rgba(255,255,255,.09);border-radius:14px;
+    background:linear-gradient(180deg,#161b22,#12161c);overflow:hidden;display:flex;flex-direction:column}
+  .card.best{border-color:rgba(90,180,255,.55);box-shadow:0 0 0 1px rgba(90,180,255,.25),0 8px 30px rgba(40,110,200,.18)}
+  .hd{display:flex;align-items:baseline;gap:8px;padding:12px 14px 8px}
+  .hd b{font-size:14px} .hd i{font-style:normal;font-size:11px;color:#7f97b5;letter-spacing:.08em}
+  .tag{margin-left:auto;font-size:10px;letter-spacing:.16em;color:#9fd0ff;
+    border:1px solid rgba(120,180,255,.4);border-radius:999px;padding:3px 9px}
+  canvas{display:block;width:100%;flex:1}
+  .kpi{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px 14px 14px}
+  .kpi div{background:rgba(255,255,255,.035);border-radius:8px;padding:7px 9px}
+  .kpi span{display:block;font-size:10px;color:#7f97b5;letter-spacing:.12em;margin-bottom:3px}
+  .kpi strong{font-size:15px;font-weight:600;font-variant-numeric:tabular-nums}
+  .foot{position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(255,255,255,.06)}
+  .foot i{display:block;height:100%;background:linear-gradient(90deg,#4a8fe8,#8cc0ff);
+    width:0%;transition:width .2s linear}
+</style>
+</head>
+<body>
+<div class="top">
+  <h1>三算法同场对比</h1>
+  <span>同一批 360 单 · 同一起点 · 同速度约束 · 实时动画</span>
+</div>
+<div class="grid">
+  <div class="card" id="c0"><div class="hd"><b>NN 最近邻</b><i>NEAREST</i></div><canvas></canvas>
+    <div class="kpi"><div><span>累计里程</span><strong id="d0">0.00</strong></div>
+    <div><span>超时单数</span><strong id="l0">0</strong></div>
+    <div><span>已完成</span><strong id="p0">0 / 360</strong></div>
+    <div><span>平均等待</span><strong id="w0">0</strong></div></div><div class="foot"><i id="f0"></i></div></div>
+
+  <div class="card best" id="c1"><div class="hd"><b>混合 γ=0.5</b><i>OURS</i><span class="tag">本算法</span></div><canvas></canvas>
+    <div class="kpi"><div><span>累计里程</span><strong id="d1">0.00</strong></div>
+    <div><span>超时单数</span><strong id="l1">0</strong></div>
+    <div><span>已完成</span><strong id="p1">0 / 360</strong></div>
+    <div><span>平均等待</span><strong id="w1">0</strong></div></div><div class="foot"><i id="f1"></i></div></div>
+
+  <div class="card" id="c2"><div class="hd"><b>SPT 最短处理</b><i>SHORTEST</i></div><canvas></canvas>
+    <div class="kpi"><div><span>累计里程</span><strong id="d2">0.00</strong></div>
+    <div><span>超时单数</span><strong id="l2">0</strong></div>
+    <div><span>已完成</span><strong id="p2">0 / 360</strong></div>
+    <div><span>平均等待</span><strong id="w2">0</strong></div></div><div class="foot"><i id="f2"></i></div></div>
+</div>
+
+<script>
+(function () {
+  var N = 360, COLS = 40, LEN = 17.6, V = 2.0, PICK = 3.7, PLACE = 2.75;
+
+  function rng(seed) {
+    var s = seed >>> 0;
+    return function () { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
+  }
+
+  function makeTasks(seed) {
+    var r = rng(seed), t = [], i;
+    for (i = 0; i < N; i++) {
+      var col = Math.floor(r() * COLS);
+      t.push({ x: (col + 0.5) * (LEN / COLS), due: 5 * (i + 1), id: i });
+    }
+    return t;
+  }
+
+  var TASKS = makeTasks(20261121);
+
+  function makeEngine(rule, canvas, ids) {
+    var ctx = canvas.getContext('2d');
+    var pend = TASKS.map(function (t) { return { x: t.x, due: t.due }; });
+    var st = {
+      x: 0, time: 0, dist: 0, late: 0, done: 0, waitSum: 0, target: null,
+      travelLeft: 0, serving: 0, path: []
+    };
+    var W = 300, H = 200;
+
+    function pick() {
+      if (!pend.length) return null;
+      var best = 0, bestV = Infinity, i, t, v;
+      for (i = 0; i < pend.length; i++) {
+        t = pend[i];
+        var d = Math.abs(t.x - st.x);
+        if (rule === 'nn') v = d;
+        else if (rule === 'spt') v = Math.max(0, t.due - st.time);
+        else v = d + 0.5 * (d + 4.5);
+        if (v < bestV) { bestV = v; best = i; }
+      }
+      return pend.splice(best, 1)[0];
+    }
+
+    function step(dt) {
+      st.time += dt;
+      if (!st.target) {
+        var n = pick();
+        if (!n) return;
+        st.target = n; st.travelLeft = Math.abs(n.x - st.x);
+      }
+      if (st.travelLeft > 0) {
+        var move = Math.min(st.travelLeft, V * dt);
+        st.x += (st.target.x > st.x ? move : -move);
+        st.travelLeft -= move; st.dist += move;
+        return;
+      }
+      st.serving += dt;
+      if (st.serving >= PICK + PLACE) {
+        st.serving = 0;
+        st.done++;
+        st.waitSum += Math.max(0, st.time - st.target.due);
+        if (st.time > st.target.due) st.late++;
+        st.target = null;
+      }
+    }
+
+    function draw() {
+      var w = canvas.width, h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+      // 货架
+      ctx.fillStyle = 'rgba(255,255,255,.05)';
+      ctx.fillRect(16, h * 0.42, w - 32, 10);
+      for (var c = 0; c <= COLS; c += 4) {
+        var px = 16 + (w - 32) * (c / COLS);
+        ctx.fillStyle = 'rgba(255,255,255,.13)';
+        ctx.fillRect(px, h * 0.34, 1, 26);
+      }
+      // 待办任务点
+      pend.slice(0, 220).forEach(function (t) {
+        var px = 16 + (w - 32) * (t.x / LEN);
+        ctx.fillStyle = 'rgba(140,170,210,.35)';
+        ctx.fillRect(px, h * 0.30, 2, 6);
+      });
+      // 飞梯
+      var fx = 16 + (w - 32) * (st.x / LEN);
+      var fy = h * 0.42;
+      ctx.fillStyle = '#5aa0ff';
+      ctx.fillRect(fx - 4, fy - 26, 8, 26);
+      ctx.fillStyle = '#e25507';
+      ctx.fillRect(fx - 5, fy - 34, 10, 8);
+      if (st.target) {
+        var tx = 16 + (w - 32) * (st.target.x / LEN);
+        ctx.strokeStyle = 'rgba(90,160,255,.55)';
+        ctx.beginPath(); ctx.moveTo(fx, fy - 30); ctx.lineTo(tx, fy - 30); ctx.stroke();
+      }
+    }
+
+    function resize() {
+      canvas.width = canvas.clientWidth * (devicePixelRatio || 1);
+      canvas.height = canvas.clientHeight * (devicePixelRatio || 1);
+      ctx.setTransform(canvas.width / W, 0, 0, canvas.height / H, 0, 0);
+    }
+
+    return {
+      step: step, draw: draw, resize: resize, st: st,
+      ids: ids
+    };
+  }
+
+  var eng = [
+    makeEngine('nn',  document.querySelector('#c0 canvas'), ['d0', 'l0', 'p0', 'w0', 'f0']),
+    makeEngine('mix', document.querySelector('#c1 canvas'), ['d1', 'l1', 'p1', 'w1', 'f1']),
+    makeEngine('spt', document.querySelector('#c2 canvas'), ['d2', 'l2', 'p2', 'w2', 'f2'])
+  ];
+
+  eng.forEach(function (e) { e.resize(); });
+  addEventListener('resize', function () { eng.forEach(function (e) { e.resize(); }); });
+
+  var SPEED = 40;      // 仿真倍速
+  var last = performance.now();
+  var acc = 0;
+
+  function loop(now) {
+    var dt = Math.min((now - last) / 1000, 0.05);
+    last = now;
+    acc += dt * SPEED;
+    var slice = Math.min(acc, 3);
+    acc -= slice;
+    eng.forEach(function (e) {
+      e.step(slice);
+      e.draw();
+      var s = e.st, ids = e.ids;
+      document.getElementById(ids[0]).textContent = (s.dist / 1000).toFixed(2) + ' km';
+      document.getElementById(ids[1]).textContent = s.late;
+      document.getElementById(ids[2]).textContent = s.done + ' / 360';
+      var avgW = s.done ? Math.round(s.waitSum / s.done) : 0;
+      document.getElementById(ids[3]).textContent = avgW + ' s';
+      document.getElementById(ids[4]).style.width = (s.done / 360 * 100) + '%';
+    });
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
