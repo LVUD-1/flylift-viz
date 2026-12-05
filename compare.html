@@ -3,215 +3,207 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>三算法同场 3D 对比 · 飞梯调度</title>
+<title>算法对比大屏 · 飞梯调度</title>
 <style>
-  *{box-sizing:border-box}
-  html,body{margin:0;height:100%;overflow:hidden;background:#0c0f14;color:#e9eff8;
+  *{box-sizing:border-box;margin:0}
+  html,body{height:100%;background:#070a0f;color:#eaf1fb;overflow:hidden;
     font-family:"Segoe UI Variable","Microsoft YaHei",sans-serif}
-  .bar{height:54px;display:flex;align-items:center;gap:12px;padding:0 20px;
-    border-bottom:1px solid rgba(255,255,255,.07);background:#0e1218}
-  .bar h1{margin:0;font-size:15.5px;font-weight:600}
-  .bar em{font-style:normal;font-size:11.5px;color:#7d93ad}
-  .wrap{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;
-    height:calc(100% - 54px);padding:14px 16px 16px}
-  .card{display:flex;flex-direction:column;border-radius:14px;overflow:hidden;
-    background:#11161d;border:1px solid rgba(255,255,255,.07)}
-  .card.ours{border-color:rgba(96,165,250,.55);box-shadow:0 0 0 1px rgba(96,165,250,.2)}
-  .hd{display:flex;align-items:center;gap:8px;padding:11px 14px 8px}
-  .hd b{font-size:14px} .hd em{font-style:normal;font-size:10px;letter-spacing:.15em;color:#7288a3}
-  .tag{margin-left:auto;font-size:9.5px;letter-spacing:.13em;padding:3px 9px;border-radius:999px;
-    border:1px solid rgba(96,165,250,.5);color:#9fc9ff}
-  .view{position:relative;flex:1;min-height:0}
-  .view canvas{display:block;width:100%;height:100%}
-  .row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:10px 14px 14px}
-  .cell{background:rgba(255,255,255,.04);border-radius:9px;padding:8px 10px}
-  .cell span{display:block;font-size:9.5px;letter-spacing:.12em;color:#7288a3;margin-bottom:3px}
-  .cell strong{font-size:17px;font-weight:600;font-variant-numeric:tabular-nums}
-  .cell strong small{font-size:10px;color:#8fa6c0;margin-left:2px;font-weight:500}
+  .page{height:100%;display:flex;flex-direction:column;padding:26px 34px 22px}
+
+  .head{display:flex;align-items:flex-end;gap:18px;padding-bottom:18px;
+    border-bottom:1px solid rgba(120,170,255,.14)}
+  .head h1{font-size:30px;font-weight:650;letter-spacing:-.02em;
+    background:linear-gradient(92deg,#ffffff,#8fb8ff);-webkit-background-clip:text;
+    background-clip:text;color:transparent}
+  .head em{font-style:normal;font-size:13px;color:#6f88a8;letter-spacing:.04em;padding-bottom:5px}
+  .clock{margin-left:auto;font-size:12px;color:#5f7896;letter-spacing:.16em}
+
+  .row{flex:1;display:grid;grid-template-columns:repeat(3,1fr);gap:20px;padding:22px 0 14px}
+  .card{position:relative;border-radius:18px;padding:22px 24px;display:flex;flex-direction:column;
+    background:linear-gradient(180deg,rgba(24,32,44,.92),rgba(14,19,26,.92));
+    border:1px solid rgba(255,255,255,.07);overflow:hidden}
+  .card.ours{border-color:rgba(96,165,250,.6);
+    box-shadow:0 0 0 1px rgba(96,165,250,.25),0 20px 60px rgba(30,90,180,.28)}
+  .card.win::after{content:'';position:absolute;inset:0;border-radius:18px;
+    box-shadow:inset 0 0 40px rgba(255,209,102,.12);pointer-events:none}
+  .name{font-size:20px;font-weight:600;letter-spacing:-.01em}
+  .sub{font-size:11px;letter-spacing:.2em;color:#6f88a8;margin-top:6px;text-transform:uppercase}
+  .tag{position:absolute;top:20px;right:22px;font-size:10.5px;letter-spacing:.14em;
+    padding:5px 12px;border-radius:999px;border:1px solid rgba(96,165,250,.55);color:#9fc9ff}
+  .tag.gold{border-color:rgba(255,209,102,.6);color:#ffd166}
+
+  .big{margin-top:auto;display:flex;align-items:baseline;gap:8px}
+  .big b{font-size:64px;font-weight:650;letter-spacing:-.03em;font-variant-numeric:tabular-nums;
+    line-height:1}
+  .big i{font-style:normal;font-size:15px;color:#7d97b6}
+  .cap{font-size:11.5px;letter-spacing:.16em;color:#6f88a8;margin-top:8px}
+
+  .mets{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:20px}
+  .mets div{background:rgba(255,255,255,.04);border-radius:11px;padding:11px 13px}
+  .mets span{display:block;font-size:10px;letter-spacing:.14em;color:#6f88a8;margin-bottom:5px}
+  .mets strong{font-size:22px;font-weight:600;font-variant-numeric:tabular-nums}
+
+  .bar{margin-top:18px;height:6px;border-radius:99px;background:rgba(255,255,255,.07);overflow:hidden}
+  .bar i{display:block;height:100%;width:0;border-radius:99px;
+    background:linear-gradient(90deg,#3b82f6,#8cc0ff);transition:width .25s linear}
+  .card.ours .bar i{background:linear-gradient(90deg,#5aa0ff,#bcd9ff)}
+
+  .foot{display:flex;align-items:center;gap:26px;padding-top:14px;
+    border-top:1px solid rgba(120,170,255,.14);font-size:12.5px;color:#7d97b6}
+  .foot b{color:#eaf1fb;font-weight:600}
+  .foot .dot{width:8px;height:8px;border-radius:50%;background:#3b82f6;
+    box-shadow:0 0 12px rgba(59,130,246,.9)}
 </style>
 </head>
 <body>
-<div class="bar">
-  <h1>三算法同场 3D 对比</h1>
-  <em>同一批 360 单 · 同一起点 · 同一套货架与速度约束</em>
+<div class="page">
+  <div class="head">
+    <h1>飞梯调度算法对比</h1>
+    <em>360 单 · 同一批任务 · 同一套仓库与速度约束</em>
+    <span class="clock" id="clock">T+0000 s</span>
+  </div>
+
+  <div class="row">
+    <div class="card" id="c0">
+      <div class="name">NN 最近邻</div>
+      <div class="sub">Nearest Neighbour</div>
+      <div class="big"><b id="l0">0</b><i>单超时</i></div>
+      <div class="cap">累计里程 <span id="d0">0.00</span> km</div>
+      <div class="mets">
+        <div><span>已完成</span><strong id="p0">0 / 360</strong></div>
+        <div><span>平均等待</span><strong id="w0">0 s</strong></div>
+      </div>
+      <div class="bar"><i id="b0"></i></div>
+    </div>
+
+    <div class="card ours" id="c1">
+      <div class="tag" id="t1">本算法</div>
+      <div class="name">混合 γ = 0.5</div>
+      <div class="sub">Hybrid Dispatch</div>
+      <div class="big"><b id="l1">0</b><i>单超时</i></div>
+      <div class="cap">累计里程 <span id="d1">0.00</span> km</div>
+      <div class="mets">
+        <div><span>已完成</span><strong id="p1">0 / 360</strong></div>
+        <div><span>平均等待</span><strong id="w1">0 s</strong></div>
+      </div>
+      <div class="bar"><i id="b1"></i></div>
+    </div>
+
+    <div class="card" id="c2">
+      <div class="name">SPT 最短处理</div>
+      <div class="sub">Shortest Processing</div>
+      <div class="big"><b id="l2">0</b><i>单超时</i></div>
+      <div class="cap">累计里程 <span id="d2">0.00</span> km</div>
+      <div class="mets">
+        <div><span>已完成</span><strong id="p2">0 / 360</strong></div>
+        <div><span>平均等待</span><strong id="w2">0 s</strong></div>
+      </div>
+      <div class="bar"><i id="b2"></i></div>
+    </div>
+  </div>
+
+  <div class="foot">
+    <span class="dot"></span>
+    <span>仿真时间 <b id="simt">0</b> s</span>
+    <span>任务总数 <b>360</b></span>
+    <span>货架 <b>40 × 16 × 10</b></span>
+    <span id="verdict">对比进行中…</span>
+  </div>
 </div>
-<div class="wrap">
-  <div class="card"><div class="hd"><b>NN 最近邻</b><em>NEAREST</em></div>
-    <div class="view"><canvas id="v0"></canvas></div>
-    <div class="row"><div class="cell"><span>里程</span><strong id="d0">0.00<small>km</small></strong></div>
-      <div class="cell"><span>超时</span><strong id="l0">0</strong></div>
-      <div class="cell"><span>完成</span><strong id="p0">0</strong></div></div></div>
 
-  <div class="card ours"><div class="hd"><b>混合 γ=0.5</b><em>OURS</em><span class="tag">本算法</span></div>
-    <div class="view"><canvas id="v1"></canvas></div>
-    <div class="row"><div class="cell"><span>里程</span><strong id="d1">0.00<small>km</small></strong></div>
-      <div class="cell"><span>超时</span><strong id="l1">0</strong></div>
-      <div class="cell"><span>完成</span><strong id="p1">0</strong></div></div></div>
-
-  <div class="card"><div class="hd"><b>SPT 最短处理</b><em>SHORTEST</em></div>
-    <div class="view"><canvas id="v2"></canvas></div>
-    <div class="row"><div class="cell"><span>里程</span><strong id="d2">0.00<small>km</small></strong></div>
-      <div class="cell"><span>超时</span><strong id="l2">0</strong></div>
-      <div class="cell"><span>完成</span><strong id="p2">0</strong></div></div></div>
-</div>
-
-<script src="https://unpkg.com/three@0.149.0/build/three.min.js"></script>
 <script>
 (function () {
-  var N = 360, COLS = 40, LEVS = 16, LEN = 17.6, V = 2.0, PICK = 3.7, PLACE = 2.75;
+  var N = 360, COLS = 40, LEVS = 16, V = 2.0, PICK = 3.7, PLACE = 2.75;
 
   function rng(seed) { var s = seed >>> 0; return function () { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; }
   var R = rng(20261121), TASKS = [];
   for (var i = 0; i < N; i++) TASKS.push({ col: Math.floor(R() * COLS), lev: Math.floor(R() * LEVS), due: 5 * (i + 1) });
 
-  function build(canvasId, rule) {
-    var canvas = document.getElementById(canvasId);
-    var renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true });
-    renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
-
-    var scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x0c1016);
-    scene.fog = new THREE.Fog(0x0c1016, 26, 60);
-
-    var camera = new THREE.PerspectiveCamera(38, 1, 0.1, 200);
-    camera.position.set(-13, 9, 17);
-    camera.lookAt(0, 2.4, 0);
-
-    scene.add(new THREE.HemisphereLight(0xdfe9f7, 0x10141a, 0.85));
-    var dl = new THREE.DirectionalLight(0xffffff, 0.9); dl.position.set(-8, 14, 10); scene.add(dl);
-    var dl2 = new THREE.DirectionalLight(0x8fb8ff, 0.4); dl2.position.set(10, 8, -8); scene.add(dl2);
-
-    // 地面
-    var floor = new THREE.Mesh(new THREE.PlaneGeometry(26, 14),
-      new THREE.MeshStandardMaterial({ color: 0x1b2129, roughness: .95 }));
-    floor.rotation.x = -Math.PI / 2; scene.add(floor);
-
-    // 货架：两层板 + 立柱
-    var postMat = new THREE.MeshStandardMaterial({ color: 0x6b7684, roughness: .8 });
-    var shelfMat = new THREE.MeshStandardMaterial({ color: 0x9aa5b3, roughness: .85 });
-    var toteMat = new THREE.MeshStandardMaterial({ color: 0xb9c6d6, roughness: .9 });
-    var boxGeo = new THREE.BoxGeometry(0.34, 0.3, 0.34);
-
-    for (var s = 0; s < 2; s++) {
-      var y = s === 0 ? -1.6 : 1.6;
-      for (var lev = 0; lev < 8; lev++) {
-        var z = 0.8 + lev * 0.62;
-        var b = new THREE.Mesh(new THREE.BoxGeometry(19, 0.06, 1.1), shelfMat);
-        b.position.set(0, z, y); scene.add(b);
-        for (var x = -8.8; x < 8.9; x += 0.62) {
-          if (Math.random() < 0.5) {
-            var t = new THREE.Mesh(boxGeo, toteMat);
-            t.position.set(x, z + 0.19, y); scene.add(t);
-          }
-        }
-      }
-      for (var px = -9; px <= 9; px += 3) {
-        var p = new THREE.Mesh(new THREE.BoxGeometry(0.08, 5.4, 0.08), postMat);
-        p.position.set(px, 2.7, y + 0.5); scene.add(p);
-      }
-    }
-    // 巷道导轨
-    var rail = new THREE.Mesh(new THREE.BoxGeometry(19, 0.05, 0.12),
-      new THREE.MeshStandardMaterial({ color: 0x3f4a58 }));
-    rail.position.set(0, 0.03, 0); scene.add(rail);
-
-    // 飞梯：立柱 + 滑台 + 料箱
-    var lift = new THREE.Group();
-    var mast = new THREE.Mesh(new THREE.BoxGeometry(0.16, 5.2, 0.16),
-      new THREE.MeshStandardMaterial({ color: 0xaab6c4, metalness: .5, roughness: .4 }));
-    mast.position.y = 2.6; lift.add(mast);
-    var car = new THREE.Group();
-    var deck = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.1, 0.7),
-      new THREE.MeshStandardMaterial({ color: 0x2f6db3, roughness: .5 }));
-    car.add(deck);
-    var crate = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.4, 0.5),
-      new THREE.MeshStandardMaterial({ color: 0xe25507, roughness: .7 }));
-    crate.position.y = 0.26; car.add(crate);
-    lift.add(car);
-    scene.add(lift);
-
-    // 状态
+  function make(rule) {
     var pend = TASKS.map(function (t) { return { col: t.col, lev: t.lev, due: t.due }; });
-    var st = { x: 0, z: 0.8, time: 0, dist: 0, late: 0, done: 0, waitSum: 0,
-               target: null, moving: 0, serving: 0 };
-
-    function pick() {
-      if (!pend.length) return null;
-      var bi = 0, bv = Infinity;
-      for (var k = 0; k < pend.length; k++) {
-        var t = pend[k], d = Math.abs(t.col * 0.44 - st.x);
-        var v = rule === 'nn' ? d : rule === 'spt' ? (t.due - st.time)
-              : d + 0.5 * (d + Math.abs(t.lev - st.z / 0.62) * 0.3 + 4.5);
-        if (v < bv) { bv = v; bi = k; }
-      }
-      return pend.splice(bi, 1)[0];
-    }
-
-    function step(dt) {
-      st.time += dt;
-      if (!st.target) {
-        var n = pick();
-        if (!n) return;
-        st.target = n;
-        st.moving = Math.abs(n.col * 0.44 - st.x);
-      }
-      if (st.moving > 0) {
-        var mv = Math.min(st.moving, V * dt);
-        st.x += (st.target.col * 0.44 > st.x ? mv : -mv);
-        st.moving -= mv; st.dist += mv;
-        return;
-      }
-      st.serving += dt;
-      if (st.serving >= PICK + PLACE) {
-        st.serving = 0; st.done++;
-        st.waitSum += Math.max(0, st.time - st.target.due);
-        if (st.time > st.target.due) st.late++;
-        st.z = 0.8 + st.target.lev * 0.62;
-        st.target = null;
-      }
-    }
-
-    function resize() {
-      var w = canvas.clientWidth || 400, h = canvas.clientHeight || 300;
-      renderer.setSize(w, h, false);
-      camera.aspect = w / h;
-      camera.updateProjectionMatrix();
-    }
-
-    function draw() {
-      lift.position.x = st.x;
-      car.position.y = st.z;
-      renderer.render(scene, camera);
-    }
-
-    return { step: step, draw: draw, resize: resize, st: st };
+    return { rule: rule, pend: pend, col: 0, lev: 0, time: 0, dist: 0, late: 0, done: 0,
+             waitSum: 0, target: null, moving: 0, serving: 0, finished: false };
   }
 
-  var items = [
-    { e: build('v0', 'nn'), ids: ['d0', 'l0', 'p0'] },
-    { e: build('v1', 'mix'), ids: ['d1', 'l1', 'p1'] },
-    { e: build('v2', 'spt'), ids: ['d2', 'l2', 'p2'] }
-  ];
+  var E = [make('nn'), make('mix'), make('spt')];
 
-  function allResize() { items.forEach(function (i) { i.e.resize(); }); }
-  allResize();
-  requestAnimationFrame(allResize);
-  setTimeout(allResize, 300);
-  addEventListener('resize', allResize);
+  function pick(e) {
+    if (!e.pend.length) return null;
+    var bi = 0, bv = Infinity;
+    for (var k = 0; k < e.pend.length; k++) {
+      var t = e.pend[k], d = Math.abs(t.col - e.col) * 0.44;
+      var v = e.rule === 'nn' ? d
+            : e.rule === 'spt' ? (t.due - e.time)
+            : d + 0.5 * (d + Math.abs(t.lev - e.lev) * 0.35 + 4.5);
+      if (v < bv) { bv = v; bi = k; }
+    }
+    return e.pend.splice(bi, 1)[0];
+  }
 
-  var SPEED = 45, last = performance.now(), acc = 0;
+  function step(e, dt) {
+    if (e.finished) return;
+    e.time += dt;
+    if (!e.target) {
+      var n = pick(e);
+      if (!n) { e.finished = true; return; }
+      e.target = n;
+      e.moving = Math.abs(n.col - e.col) * 0.44 + Math.abs(n.lev - e.lev) * 0.35;
+    }
+    if (e.moving > 0) {
+      var mv = Math.min(e.moving, V * dt), total = e.moving;
+      if (total > 0) {
+        var dc = (e.target.col - e.col), dl = (e.target.lev - e.lev);
+        var tc = Math.abs(dc) * 0.44, tl = Math.abs(dl) * 0.35, sum = tc + tl || 1;
+        var f = mv / sum;
+        e.col += dc * f; e.lev += dl * f;
+      }
+      e.moving -= mv; e.dist += mv;
+      return;
+    }
+    e.serving += dt;
+    if (e.serving >= PICK + PLACE) {
+      e.serving = 0; e.done++;
+      e.waitSum += Math.max(0, e.time - e.target.due);
+      if (e.time > e.target.due) e.late++;
+      e.target = null;
+    }
+  }
+
+  var ids = [['l0', 'd0', 'p0', 'w0', 'b0'], ['l1', 'd1', 'p1', 'w1', 'b1'], ['l2', 'd2', 'p2', 'w2', 'b2']];
+  var SPEED = 60, last = performance.now(), acc = 0, verdictShown = false;
+
   function loop(now) {
-    var dt = Math.min((now - last) / 1000, 0.05); last = now;
-    acc += dt * SPEED;
-    var slice = Math.min(acc, 3); acc -= slice;
-    items.forEach(function (it) {
-      it.e.step(slice);
-      it.e.draw();
-      var s = it.e.st;
-      document.getElementById(it.ids[0]).innerHTML = (s.dist / 1000).toFixed(2) + '<small>km</small>';
-      document.getElementById(it.ids[1]).textContent = s.late;
-      document.getElementById(it.ids[2]).textContent = s.done;
+    var dtReal = Math.min((now - last) / 1000, 0.05); last = now;
+    acc += dtReal * SPEED;
+    var slice = Math.min(acc, 2); acc -= slice;
+
+    E.forEach(function (e, i) {
+      step(e, slice);
+      var id = ids[i];
+      document.getElementById(id[0]).textContent = e.late;
+      document.getElementById(id[1]).textContent = (e.dist / 1000).toFixed(2);
+      document.getElementById(id[2]).textContent = e.done + ' / 360';
+      document.getElementById(id[3]).textContent = (e.done ? Math.round(e.waitSum / e.done) : 0) + ' s';
+      document.getElementById(id[4]).style.width = (e.done / 360 * 100) + '%';
     });
+
+    var t = Math.max(E[0].time, E[1].time, E[2].time);
+    document.getElementById('clock').textContent = 'T+' + String(Math.round(t)).padStart(4, '0') + ' s';
+    document.getElementById('simt').textContent = Math.round(t);
+
+    if (!verdictShown && E.every(function (e) { return e.finished; })) {
+      verdictShown = true;
+      var order = E.map(function (e, i) { return { i: i, late: e.late, dist: e.dist }; })
+                   .sort(function (a, b) { return a.late - b.late || a.dist - b.dist; });
+      var winIdx = order[0].i;
+      document.getElementById('c' + winIdx).classList.add('win');
+      var tag = document.getElementById('t1');
+      var names = ['NN 最近邻', '混合 γ=0.5', 'SPT 最短处理'];
+      document.getElementById('verdict').innerHTML =
+        '最优：<b>' + names[winIdx] + '</b>（超时 ' + E[winIdx].late + ' 单）';
+      if (winIdx === 1) { tag.textContent = '本算法 · 最优'; tag.classList.add('gold'); }
+      else { document.getElementById('c1').querySelector('.tag').textContent = '本算法'; }
+    }
     requestAnimationFrame(loop);
   }
   requestAnimationFrame(loop);
