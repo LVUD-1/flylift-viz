@@ -434,12 +434,17 @@
   .axisnote{font-size:11.5px;color:#8b8272;margin-top:6px;line-height:1.7}
   .barleg{display:flex;gap:20px;margin:2px 0 8px;font-size:12.5px;color:#5a5140}
   .barleg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+  .navlinks{display:flex;gap:8px;margin-left:14px}
+  .navlinks a{font-size:12px;letter-spacing:.1em;text-decoration:none;color:#9cc4ff;
+    border:1px solid rgba(120,170,255,.35);padding:6px 14px;border-radius:8px;transition:.2s}
+  .navlinks a:hover{background:rgba(120,175,255,.16);border-color:rgba(180,215,255,.7)}
 </style>
 </head>
 <body>
 <div class="page">
   <div class="head">
     <h1>飞梯调度算法对比</h1>
+    <div class="navlinks"><a href="./single.html" target="_blank">单台可视化</a><a href="./extended.html" target="_blank">多台可视化</a><a href="./tour.html" target="_blank">巡检</a></div>
     <em>360 单 · 同一批任务 · 同一套仓库与速度约束</em>
     <div class="speed"><span>倍速</span>
       <div class="seg" id="spd">
