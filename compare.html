@@ -252,17 +252,19 @@
   .kpi em{display:block;margin-top:6px;font-style:normal;font-size:11.5px;color:#2f6db3;font-weight:600}
 
   /* ===== 优势指标绿色 ===== */
-  .big b.best{background:linear-gradient(180deg,#3ddc97,#0f9d63) !important;
-    -webkit-background-clip:text !important;background-clip:text !important;color:transparent !important}
-  .card.ours .big b.best{background:linear-gradient(180deg,#0f9d63,#0a7a4c) !important}
-  .cap span.best{color:#2ecc8f !important;font-weight:600}
-  .mets strong.best{color:#2ecc8f !important}
   .kpi b.best{color:#0f9d63 !important}
   .kpi em.best{color:#0f9d63 !important}
   .tbl td.best{color:#2ecc8f !important;font-weight:700}
   .tbl td.best::after{content:" ✓";font-size:11px}
-  .mini b.best{color:#2ecc8f !important}
   .rc.win .mini b.best{color:#0f9d63 !important}
+
+  /* ===== 仅综合报告内：优势指标绿色 ===== */
+  #report .kpi b.best{color:#0f9d63 !important}
+  #report .kpi em.best{color:#0f9d63 !important}
+  #report .tbl td.best{color:#22c98a !important;font-weight:700}
+  #report .tbl td.best::after{content:" ✓";font-size:11px}
+  #report .mini b.best{color:#0f9d63 !important}
+  #report .rc.win .mini b.best{color:#0f9d63 !important}
 </style>
 </head>
 <body>
@@ -471,16 +473,6 @@
       lEl.textContent=e.late;
       document.getElementById(id[1]).textContent=(e.dist/1000).toFixed(2);
       document.getElementById(id[2]).textContent=e.done+' / 360';
-      var __all=E.map(function(x){return x.late;});
-      var __min=Math.min.apply(null,__all);
-      lEl.classList.toggle('best', e.late===__min);
-      var __dmin=Math.min.apply(null,E.map(function(x){return x.dist;}));
-      var __dEl=document.getElementById(id[1]);
-      if(__dEl) __dEl.classList.toggle('best', e.dist===__dmin && e.dist>0);
-      var __wmin=Math.min.apply(null,E.map(function(x){return x.done?(x.waitSum/x.done):1e9;}));
-      var __wEl=document.getElementById(id[3]);
-      var __w=e.done?(e.waitSum/e.done):1e9;
-      if(__wEl) __wEl.classList.toggle('best', Math.abs(__w-__wmin)<1e-6);
       document.getElementById(id[3]).textContent=(e.done?Math.round(e.waitSum/e.done):0)+' s';
       document.getElementById(id[4]).style.width=(e.done/360*100)+'%';
     });
@@ -563,15 +555,23 @@
     var order = S.slice().sort(function(a,b){return b.score-a.score;});
     var second = order[1], third = order[2];
 
+    var minAll = {
+      late: Math.min.apply(null, S.map(function(x){return x.late;})),
+      wait: Math.min.apply(null, S.map(function(x){return x.wait;})),
+      dist: Math.min.apply(null, S.map(function(x){return x.dist;}))
+    };
+
     var cards='';
     S.forEach(function(o,i){
       var win = i===winIdx;
       cards += '<div class="rc'+(win?' win':'')+'" style="animation-delay:'+(0.1+i*0.13)+'s">'+
         '<div class="rank">NO.'+(order.indexOf(S[i])+1)+'</div>'+
         '<div class="nm">'+names[i]+'</div>'+ring(o.score,win)+
-        '<div class="mini"><div><span>超时</span><b>'+o.late+' 单</b></div>'+
-        '<div><span>平均等待</span><b>'+o.wait+' s</b></div>'+
-        '<div><span>累计里程</span><b>'+o.dist.toFixed(2)+' km</b></div></div></div>';
+        '<div class="mini">' +
+        '<div><span>超时</span><b class="' + (o.late === minAll.late ? 'best' : '') + '">' + o.late + ' 单</b></div>' +
+        '<div><span>平均等待</span><b class="' + (o.wait === minAll.wait ? 'best' : '') + '">' + o.wait + ' s</b></div>' +
+        '<div><span>累计里程</span><b class="' + (o.dist === minAll.dist ? 'best' : '') + '">' + o.dist.toFixed(2) + ' km</b></div>' +
+        '</div></div>';
     });
     document.getElementById('rcards').innerHTML = cards;
 
