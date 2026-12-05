@@ -76,6 +76,39 @@
   @keyframes winIn{0%{transform:scale(1)}45%{transform:scale(1.015);filter:brightness(1.2)}100%{transform:scale(1);filter:none}}
   .card.win{animation:winIn .9s cubic-bezier(.16,1,.3,1)}
   @media (prefers-reduced-motion:reduce){*{animation:none!important}}
+
+  /* ===== 综合评估面板 ===== */
+  #report{position:fixed;inset:0;z-index:40;display:none;align-items:center;justify-content:center;
+    background:rgba(4,6,10,.82);backdrop-filter:blur(6px)}
+  #report.on{display:flex}
+  .panel{width:min(920px,92vw);border-radius:20px;padding:34px 38px;
+    background:linear-gradient(180deg,#141a24,#0d1117);
+    border:1px solid rgba(120,170,255,.28);
+    box-shadow:0 40px 120px rgba(0,0,0,.7),0 0 0 1px rgba(120,170,255,.12) inset;
+    animation:panelIn .55s cubic-bezier(.16,1,.3,1) both}
+  @keyframes panelIn{from{opacity:0;transform:translateY(26px) scale(.97)}to{opacity:1;transform:none}}
+  .panel h2{margin:0 0 6px;font-size:22px;font-weight:650;letter-spacing:-.02em}
+  .panel .sub2{font-size:12px;color:#6f83a0;margin-bottom:26px}
+  .rowline{display:grid;grid-template-columns:120px 1fr 92px;align-items:center;gap:14px;
+    margin-bottom:16px;opacity:0;animation:rowIn .5s cubic-bezier(.16,1,.3,1) forwards}
+  @keyframes rowIn{from{opacity:0;transform:translateX(-14px)}to{opacity:1;transform:none}}
+  .rowline b{font-size:13.5px;font-weight:600}
+  .track{height:10px;border-radius:99px;background:rgba(255,255,255,.06);overflow:hidden}
+  .track i{display:block;height:100%;width:0;border-radius:99px;
+    background:linear-gradient(90deg,#4f7fd8,#9dc0ff);transition:width 1s cubic-bezier(.16,1,.3,1)}
+  .rowline.ours b{color:#9fc9ff}
+  .rowline.ours .track i{background:linear-gradient(90deg,#5d9bff,#cfe3ff)}
+  .rowline em{font-style:normal;font-size:13px;color:#a9bdd6;text-align:right;
+    font-variant-numeric:tabular-nums}
+  .verdictbox{margin-top:24px;padding:18px 20px;border-radius:12px;
+    background:rgba(90,160,255,.08);border:1px solid rgba(120,170,255,.25);
+    font-size:14px;line-height:1.9;color:#cfe0f6;opacity:0;animation:rowIn .5s .9s forwards}
+  .verdictbox b{color:#ffd479}
+  .panel .close{margin-top:20px;text-align:right}
+  .panel .close button{appearance:none;cursor:pointer;background:transparent;
+    border:1px solid rgba(150,190,255,.4);color:#bcd4f2;font:inherit;font-size:12px;
+    letter-spacing:.14em;padding:10px 26px;border-radius:999px}
+  .panel .close button:hover{background:rgba(120,175,255,.16)}
 </style>
 </head>
 <body>
@@ -290,9 +323,55 @@
       document.getElementById('c'+w2).classList.add('win');
       document.getElementById('verdict').innerHTML='最优：<b>'+names[w2]+'</b>（超时 '+E[w2].late+' 单）';
       if(w2===1){var t1=document.getElementById('t1');t1.textContent='本算法 · 最优';t1.classList.add('gold');}
+      if(window.__showReport) window.__showReport(E, names, w2);
     }
   }
   requestAnimationFrame(loop);
+})();
+</script>
+
+<script>
+(function () {
+  var box = document.createElement('div');
+  box.id = 'report';
+  box.innerHTML = '<div class="panel">' +
+    '<h2>综合评估</h2>' +
+    '<div class="sub2">同一批 360 单 · 超时单数、平均等待、总里程三项归一化对比</div>' +
+    '<div id="rrows"></div>' +
+    '<div class="verdictbox" id="rverdict"></div>' +
+    '<div class="close"><button id="rclose">关闭</button></div>' +
+    '</div>';
+  document.body.appendChild(box);
+  document.getElementById('rclose').onclick = function () { box.classList.remove('on'); };
+
+  window.__showReport = function (E, names, winIdx) {
+    var maxLate = Math.max.apply(null, E.map(function (e) { return e.late; })) || 1;
+    var maxWait = Math.max.apply(null, E.map(function (e) { return e.done ? e.waitSum / e.done : 0; })) || 1;
+    var maxDist = Math.max.apply(null, E.map(function (e) { return e.dist; })) || 1;
+
+    var rows = '';
+    E.forEach(function (e, i) {
+      var w = e.done ? e.waitSum / e.done : 0;
+      var score = 1 - (0.5 * (e.late / maxLate) + 0.3 * (w / maxWait) + 0.2 * (e.dist / maxDist));
+      rows += '<div class="rowline' + (i === winIdx ? ' ours' : '') + '" style="animation-delay:' + (0.12 + i * 0.14) + 's">' +
+        '<b>' + names[i] + '</b>' +
+        '<div class="track"><i data-w="' + Math.max(4, Math.round(score * 100)) + '"></i></div>' +
+        '<em>' + Math.round(score * 100) + ' 分</em>' +
+        '</div>';
+    });
+    document.getElementById('rrows').innerHTML = rows;
+    document.getElementById('rverdict').innerHTML =
+      '最优方案：<b>' + names[winIdx] + '</b>　超时 ' + E[winIdx].late + ' 单 · 平均等待 ' +
+      Math.round(E[winIdx].done ? E[winIdx].waitSum / E[winIdx].done : 0) + ' s · 里程 ' +
+      (E[winIdx].dist / 1000).toFixed(2) + ' km。<br>' +
+      '在本批 360 单上，' + names[winIdx] + ' 的超时控制、等待时间和行走距离综合最优。';
+
+    box.classList.add('on');
+    setTimeout(function () {
+      var bars = document.querySelectorAll('#rrows .track i');
+      for (var k = 0; k < bars.length; k++) { bars[k].style.width = bars[k].dataset.w + '%'; }
+    }, 120);
+  };
 })();
 </script>
 </body>
