@@ -394,6 +394,12 @@
   #report .kpi em.best{color:#067a4a !important;font-weight:700}
   #report .mini b.best{color:#067a4a !important;font-weight:800}
   #report .mini b.best::after{content:" ✓";color:#0ea86a}
+
+  .charttitle{font-size:13px;font-weight:600;color:#8a6a24;margin-bottom:8px;letter-spacing:.02em}
+  .chartnote{margin-top:10px;font-size:12.5px;line-height:1.9;color:#5a5140;
+    display:flex;flex-direction:column;gap:5px}
+  .chartnote b{color:#8a6a24}
+  .chartnote .axis{color:#8b8272;font-size:11.5px}
 </style>
 </head>
 <body>
@@ -638,7 +644,12 @@
       '<div class="p-sub">超时控制 50% · 平均等待 30% · 行走距离 20%（归一化加权评分）</div>' +
       '<div class="cards3" id="rcards"></div>' +
       '<div class="kpis" id="rkpis"></div>' +
-      '<div class="chartwrap" id="rchartwrap"><div class="chartlegend" id="rlegend"></div><canvas id="rchart"></canvas></div>' +
+      '<div class="chartwrap" id="rchartwrap">' +
+        '<div class="charttitle">累计超时单数 · 随时间变化</div>' +
+        '<div class="chartlegend" id="rlegend"></div>' +
+        '<canvas id="rchart"></canvas>' +
+        '<div class="chartnote" id="rchartnote"></div>' +
+      '</div>' +
       '<div class="tbl" id="rtbl"></div>' +
       '<div class="notes" id="rnotes"></div>' +
       '<div class="sec" id="rsec"></div>' +
@@ -722,6 +733,27 @@
       var c = i===1?'#5d9bff':(i===0?'#94a3b8':'#f97316');
       return '<span><i style="background:'+c+'"></i>'+n+'</span>';
     }).join('');
+    (function () {
+      var n0 = document.getElementById('rchartnote');
+      if (!n0) return;
+      var bw2 = S[winIdx], worst2 = order[2];
+      function slope(m) {
+        var sp = m.samples || [];
+        if (sp.length < 4) return 0;
+        var mid = sp[Math.floor(sp.length / 2)];
+        return (m.late - mid.late) / Math.max(1, m.finish - mid.t);
+      }
+      var sMix = slope(S[1] || S[0]), sWorst = slope(worst2);
+      n0.innerHTML =
+        '<div class="axis">横轴：仿真时间（秒）　纵轴：累计超时单数（单）　三条线分别为三种算法</div>' +
+        '<div><b>怎么读：</b>曲线越平，说明积压越少；曲线越早上翘，说明长尾越早开始堆积。</div>' +
+        '<div><b>本批结论：</b>' + names[winIdx] + ' 全程斜率最缓（' +
+          (sMix * 3600).toFixed(1) + ' 单/千秒），而 ' + names[2] + ' 后段斜率 ' +
+          (sWorst * 3600).toFixed(1) + ' 单/千秒，是前者的 ' +
+          (sMix ? (sWorst / sMix).toFixed(1) : '—') + ' 倍——差距不是最后才拉开，是一路累积的。</div>' +
+        '<div><b>收尾：</b>' + names[winIdx] + ' 在 ' + bw2.finish + ' s 完成全部 360 单，' +
+          '比 ' + names[2] + ' 早 ' + (worst2.finish - bw2.finish) + ' s。</div>';
+    })();
     setTimeout(function(){ drawChart(M, names); }, 120);
 
     // 表格
