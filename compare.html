@@ -427,6 +427,11 @@
   /* 删除重复的旧表格与旧分析块 */
   #report .tbl2{display:none !important}
   #report #rsec .sec{display:none !important}
+
+  /* 彻底移除旧的文字分析块 */
+  #report .sec{display:none !important}
+  /* 图表轴说明 */
+  .axisnote{font-size:11.5px;color:#8b8272;margin-top:6px;line-height:1.7}
 </style>
 </head>
 <body>
@@ -702,6 +707,11 @@
 
 
   /* ===== 报告可视化绘制 ===== */
+  function formatRaw(k, v) {
+    if (k === 'late') return Math.round(v);
+    if (k === 'dist') return v.toFixed(2);
+    return Math.round(v);
+  }
   function barsChart(canvas, M, names) {
     var ctx = canvas.getContext('2d');
     var dpr = Math.min(devicePixelRatio || 1, 2);
@@ -758,6 +768,9 @@
           ctx.globalAlpha = mi === 1 ? 1 : .62;
           ctx.fillRect(bx + mi * bw + 1, hh - pad.b - bh, bw - 3, bh);
           ctx.globalAlpha = 1;
+          var lbl = formatRaw(k.k, raw);
+          ctx.fillStyle = '#6b6047'; ctx.font = '9.5px Inter,sans-serif'; ctx.textAlign = 'center';
+          if (bh > 14) ctx.fillText(lbl, bx + mi * bw + bw / 2, hh - pad.b - bh + 11);
         });
       });
       ctx.textAlign = 'left';
@@ -943,7 +956,7 @@
     ];
     function scoredIndex(o){ return S.indexOf(o); }
     document.getElementById('rnotes').innerHTML =
-      '<div class="vizbox"><div class="cap2">六项指标对比（越高越好）</div><canvas id="rbars"></canvas></div>';
+      '<div class="vizbox"><div class="cap2">六项指标对比 · 柱高=归一化得分（越高越好），柱顶数字=真实值</div><canvas id="rbars"></canvas></div>';
     setTimeout(function(){
       var c = document.getElementById('rbars');
       if (c) barsChart(c, M, names);
