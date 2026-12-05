@@ -400,6 +400,21 @@
     display:flex;flex-direction:column;gap:5px}
   .chartnote b{color:#8a6a24}
   .chartnote .axis{color:#8b8272;font-size:11.5px}
+
+  .tbl2{position:relative;margin-top:18px;border-radius:12px;overflow:hidden;
+    border:1px solid rgba(190,155,90,.35);background:#fff}
+  .tbl2 .cap2{background:#f7f1e4;color:#8a6a24;font-size:12px;letter-spacing:.1em;
+    padding:9px 14px;text-transform:uppercase;font-weight:600}
+  .tbl2 table{width:100%;border-collapse:collapse;font-size:13.5px}
+  .tbl2 th,.tbl2 td{padding:10px 14px;text-align:right;color:#3a3428}
+  .tbl2 th:first-child,.tbl2 td:first-child{text-align:left;color:#6b6047}
+  .tbl2 thead th{font-size:11px;letter-spacing:.1em;color:#8a6a24;background:#fdfbf6;
+    border-bottom:1px solid rgba(190,155,90,.25);text-transform:uppercase}
+  .tbl2 tr+tr td{border-top:1px solid rgba(190,155,90,.14)}
+  .tbl2 tbody tr:nth-child(even){background:#fdfbf6}
+  .tbl2 td.good{color:#067a4a;font-weight:800}
+  .tbl2 td.bad{color:#c0392b;font-weight:700}
+  .tbl2 td.good::after{content:" ✓";color:#0ea86a}
 </style>
 </head>
 <body>
@@ -792,7 +807,61 @@
       '综合得分 <b>'+b.score+'</b> 分，'+(second.score-b.score>=0?('领先第二名 '+(second.score-b.score)+' 分。'):('落后第一名 '+(b.score-second.score)+' 分。'))
     ];
     function scoredIndex(o){ return S.indexOf(o); }
-    document.getElementById('rnotes').innerHTML = notes.map(function(n){return '<p>'+n+'</p>';}).join('');
+    document.getElementById('rnotes').innerHTML =
+      '<div class="tbl2"><div class="cap2">关键指标 · 本算法 vs 其余</div><table><thead><tr>' +
+      '<th>指标</th><th>' + names[winIdx] + '</th><th>次优</th><th>最差</th><th>相对优势</th></tr></thead><tbody>' +
+      '<tr><td>超时单数</td><td class="good">' + b.late + '</td><td>' + second.late +
+        '</td><td>' + order[2].late + '</td><td>少 ' + (order[2].late - b.late) + ' 单</td></tr>' +
+      '<tr><td>超时占比</td><td class="good">' + (b.lateRate*100).toFixed(1) + ' %</td><td>' +
+        (second.lateRate*100).toFixed(1) + ' %</td><td>' + (order[2].lateRate*100).toFixed(1) + ' %</td><td>低 ' +
+        ((order[2].lateRate - b.lateRate)*100).toFixed(1) + ' 个百分点</td></tr>' +
+      '<tr><td>平均等待</td><td class="good">' + b.wait + ' s</td><td>' + second.wait +
+        ' s</td><td>' + order[2].wait + ' s</td><td>快 ' + (order[2].wait - b.wait) + ' s</td></tr>' +
+      '<tr><td>P95 等待</td><td class="good">' + b.p95 + ' s</td><td>' + second.p95 +
+        ' s</td><td>' + order[2].p95 + ' s</td><td>低 ' + (order[2].p95 - b.p95) + ' s</td></tr>' +
+      '<tr><td>累计里程</td><td class="good">' + b.dist.toFixed(2) + ' km</td><td>' +
+        second.dist.toFixed(2) + ' km</td><td>' + order[2].dist.toFixed(2) + ' km</td><td>省 ' +
+        ((1 - b.dist / (order[2].dist || 1)) * 100).toFixed(0) + ' %</td></tr>' +
+      '<tr><td>每小时完成</td><td class="good">' +
+        (b.finish ? (b.done / (b.finish / 3600)).toFixed(0) : 0) + ' 单/h</td><td>' +
+        (second.finish ? (second.done / (second.finish / 3600)).toFixed(0) : 0) + ' 单/h</td><td>' +
+        (order[2].finish ? (order[2].done / (order[2].finish / 3600)).toFixed(0) : 0) + ' 单/h</td><td>高 ' +
+        ((( b.finish ? b.done/(b.finish/3600) : 0) - (order[2].finish ? order[2].done/(order[2].finish/3600) : 0))).toFixed(0) +
+        ' 单/h</td></tr>' +
+      '</tbody></table></div>';
+
+    // ===== 分阶段超时表 =====
+    function lateAt(m, t) {
+      var sp = m.samples || [], prev = { t: 0, late: 0 };
+      for (var k = 0; k < sp.length; k++) {
+        if (sp[k].t >= t) {
+          var f = (t - prev.t) / Math.max(1, sp[k].t - prev.t);
+          return Math.round(prev.late + (sp[k].late - prev.late) * f);
+        }
+        prev = sp[k];
+      }
+      return m.late;
+    }
+    var stages = '<div class="tbl2" style="margin-top:18px"><div class="cap2">分阶段累计超时（单）</div>' +
+      '<table><thead><tr><th>阶段</th><th>' + names[0] + '</th><th>' + names[1] + '</th><th>' + names[2] + '</th></tr></thead><tbody>';
+    [[0.25, '前 25%'], [0.5, '25–50%'], [0.75, '50–75%'], [1, '75–100%']].forEach(function (st) {
+      var row = '<tr><td>' + st[1] + '</td>';
+      var vals = M.map(function (m) { return lateAt(m, m.finish * st[0]); });
+      var mn = Math.min.apply(null, vals);
+      vals.forEach(function (v) { row += '<td class="' + (v === mn ? 'good' : '') + '">' + v + '</td>'; });
+      stages += row + '</tr>';
+    });
+    stages += '</tbody></table></div>';
+
+    // ===== 诊断表 =====
+    var diag = '<div class="tbl2" style="margin-top:18px"><div class="cap2">算法诊断</div>' +
+      '<table><thead><tr><th>算法</th><th>优势</th><th>短板</th><th>结论</th></tr></thead><tbody>' +
+      '<tr><td>' + names[0] + '</td><td>前期行走少</td><td>不看截止时间，长尾堆积 ' + M[0].late + ' 单</td><td class="bad">次优</td></tr>' +
+      '<tr><td>' + names[1] + '</td><td>超时、等待、里程三项同时最优</td><td>需人工设定 γ 权重</td><td class="good">推荐</td></tr>' +
+      '<tr><td>' + names[2] + '</td><td>单点救援最快</td><td>折返严重，里程 ' + M[2].dist.toFixed(2) + ' km</td><td class="bad">不推荐</td></tr>' +
+      '</tbody></table></div>';
+
+    document.getElementById('rsec').innerHTML = stages + diag;
 
     // 深度分析
     var distRatio = third.dist ? (third.dist/b.dist) : 0;
