@@ -738,6 +738,7 @@
       ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(w - pad.r, y); ctx.stroke();
       ctx.fillStyle = '#b0a58d'; ctx.font = '10px Inter,sans-serif';
       ctx.fillText(String(100 - i * 25), 10, y + 3);
+      if (i === 4) { ctx.fillStyle = '#a99a7d'; ctx.fillText('归一化得分', 8, y - 6); }
     }
     // 极值
     var maxv = {};
@@ -776,6 +777,16 @@
         });
       });
       ctx.textAlign = 'left';
+      if (p >= 1) {
+        var lx = 12, ly = hh - 8;
+        M.forEach(function (m, mi) {
+          ctx.fillStyle = cols[mi];
+          ctx.fillRect(lx, ly - 8, 9, 3);
+          ctx.fillStyle = '#6b6047'; ctx.font = '10px Inter,sans-serif';
+          ctx.fillText(names[mi], lx + 13, ly - 3);
+          lx += ctx.measureText(names[mi]).width + 34;
+        });
+      }
       if (p < 1) requestAnimationFrame(anim);
     })();
   }
@@ -818,6 +829,12 @@
         ctx.lineTo(cx + Math.cos(a) * R, cy + Math.sin(a) * R); ctx.stroke();
         ctx.fillStyle = '#8b8272'; ctx.font = '11px Inter,sans-serif'; ctx.textAlign = 'center';
         ctx.fillText(ax.label, cx + Math.cos(a) * (R + 16), cy + Math.sin(a) * (R + 16) + 4);
+        if (i === 0) {
+          ctx.fillStyle = '#c3b89f'; ctx.font = '9px Inter,sans-serif'; ctx.textAlign = 'left';
+          for (var rv = 1; rv <= 4; rv++) {
+            ctx.fillText(String(rv * 25), cx + 3, cy - R * rv / 4 + 3);
+          }
+        }
       });
       M.forEach(function (m, mi) {
         ctx.beginPath();
@@ -1006,6 +1023,15 @@
         ['25%', '50%', '75%', '100%'].forEach(function (lb, ci) {
           ctx.fillStyle = '#8b8272'; ctx.font = '10.5px Inter,sans-serif'; ctx.textAlign = 'center';
           ctx.fillText(lb, 60 + ci * colW + colW / 2, hh - 8);
+        // 色阶图例
+        var lgx = w - 116, lgy = hh - 12;
+        for (var gi = 0; gi < 5; gi++) {
+          ctx.fillStyle = 'rgba(198,120,60,' + (0.10 + gi * 0.18).toFixed(2) + ')';
+          ctx.fillRect(lgx + gi * 14, lgy - 8, 12, 8);
+        }
+        ctx.fillStyle = '#8b8272'; ctx.font = '9.5px Inter,sans-serif'; ctx.textAlign = 'left';
+        ctx.fillText('少', lgx - 14, lgy - 1);
+        ctx.fillText('多', lgx + 72, lgy - 1);
         });
         rowsData.forEach(function (row, ri) {
           ctx.fillStyle = '#6b6047'; ctx.font = '11px Inter,sans-serif'; ctx.textAlign = 'left';
@@ -1127,6 +1153,15 @@
       ctx.beginPath();ctx.moveTo(pad.l,y);ctx.lineTo(w-pad.r,y);ctx.stroke();}
     ctx.fillStyle='#5f6f85';ctx.font='10px Inter,sans-serif';
     for(var i=0;i<=4;i++){var v=Math.round(lmax*i/4);ctx.fillText(v,8,h-pad.b-(h-pad.t-pad.b)*i/4+3);}
+    // X 轴刻度（秒）
+    ctx.fillStyle='#8b8272';ctx.font='10px Inter,sans-serif';ctx.textAlign='center';
+    for(var xi=0;xi<=5;xi++){
+      var tx2=tmax*xi/5;
+      ctx.fillText(Math.round(tx2)+'s', X(tx2), h-pad.b+14);
+    }
+    ctx.textAlign='left';
+    ctx.fillStyle='#a99a7d';ctx.font='10px Inter,sans-serif';
+    ctx.fillText('累计超时单数（单）', pad.l+4, pad.t+2);
     var colors=['#94a3b8','#5d9bff','#f97316'];
     M.forEach(function(m,idx){
       var pts=m.samples||[]; if(pts.length<2)return;
