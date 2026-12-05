@@ -213,6 +213,31 @@
   #report .panel{max-height:92vh;overflow-y:auto}
   #report .panel::-webkit-scrollbar{width:8px}
   #report .panel::-webkit-scrollbar-thumb{background:rgba(120,170,255,.3);border-radius:4px}
+
+  /* ===== 本算法：白底高亮 ===== */
+  .card.ours{
+    background:linear-gradient(180deg,#ffffff 0%,#eef3fa 100%) !important;
+    border-color:#ffffff !important;
+    box-shadow:0 0 0 2px rgba(60,130,255,.35),0 30px 80px rgba(70,140,255,.28) !important;
+  }
+  .card.ours .name{color:#0b1220 !important}
+  .card.ours .sub{color:#5d7290 !important}
+  .card.ours .big b{
+    background:linear-gradient(180deg,#0a1120,#2f4a72) !important;
+    -webkit-background-clip:text !important;background-clip:text !important;color:transparent !important;
+  }
+  .card.ours .big i{color:#4b5f7d !important}
+  .card.ours .cap{color:#4b5f7d !important}
+  .card.ours .cap span{color:#0b1220 !important}
+  .card.ours .mets div{background:#ffffff !important;border-color:rgba(20,40,80,.10) !important}
+  .card.ours .mets span{color:#5d7290 !important}
+  .card.ours .mets strong{color:#0b1220 !important}
+  .card.ours .bar{background:rgba(20,40,80,.12) !important}
+  .card.ours .bar i{background:linear-gradient(90deg,#2f6db3,#5aa0ff) !important}
+  .card.ours .tag{
+    background:#0b1220 !important;border-color:#0b1220 !important;color:#ffffff !important;
+  }
+  .card.ours canvas{opacity:.28 !important;filter:invert(1) hue-rotate(180deg)}
 </style>
 </head>
 <body>
