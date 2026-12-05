@@ -114,6 +114,7 @@ html,body{margin:0;height:100%;background:#000;font-family:"Geist Mono:SemiBold"
     <span class="t">视图</span>
     <div class="seg">
       <button id="b1" class="on">单台</button>
+      <button id="b3">多算法对比</button>
       <button id="b2">多台</button>
     </div>
     <span class="hint" id="hint">单巷道 · 1 台飞梯 · 2 台潜伏机器人</span>
@@ -130,9 +131,11 @@ html,body{margin:0;height:100%;background:#000;font-family:"Geist Mono:SemiBold"
   var f = document.getElementById('f');
   var b1 = document.getElementById('b1');
   var b2 = document.getElementById('b2');
+  var b3 = document.getElementById('b3');
   var hint = document.getElementById('hint');
-  var SRC = { one: './single.html', many: './extended.html' };
+  var SRC = { one: './single.html', cmp: './compare.html', many: './extended.html' };
   var TXT = { one: '单巷道 · 1 台飞梯 · 2 台潜伏机器人',
+              cmp: '三种调度算法同场对比 · 360 单 · 综合评估',
               many: '5 条货架 · 4 条巷道 · 4 台飞梯 · 6 台潜伏机器人' };
 
   A.addEventListener('click', function () {
@@ -157,17 +160,18 @@ html,body{margin:0;height:100%;background:#000;font-family:"Geist Mono:SemiBold"
   });
 
   function setMode(mode) {
-    var one = mode === 'one';
-    b1.classList.toggle('on', one);
-    b2.classList.toggle('on', !one);
-    hint.textContent = one ? TXT.one : TXT.many;
+    b1.classList.toggle('on', mode === 'one');
+    b3.classList.toggle('on', mode === 'cmp');
+    b2.classList.toggle('on', mode === 'many');
+    hint.textContent = TXT[mode];
     f.classList.remove('ready');
-    var next = one ? SRC.one : SRC.many;
+    var next = SRC[mode];
     if (f.getAttribute('src') !== next) f.setAttribute('src', next);
     f.setAttribute('data-src', next);
     setTimeout(function () { f.classList.add('ready'); }, 120);
   }
   b1.onclick = function () { setMode('one'); };
+  b3.onclick = function () { setMode('cmp'); };
   b2.onclick = function () { setMode('many'); };
 
   f.addEventListener('load', function () { f.classList.add('ready'); });
