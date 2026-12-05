@@ -415,6 +415,14 @@
   .tbl2 td.good{color:#067a4a;font-weight:800}
   .tbl2 td.bad{color:#c0392b;font-weight:700}
   .tbl2 td.good::after{content:" ✓";color:#0ea86a}
+
+  .vizbox{margin-top:18px;border-radius:12px;background:#fff;
+    border:1px solid rgba(190,155,90,.3);padding:14px 16px}
+  .vizbox .cap2{font-size:12px;letter-spacing:.1em;color:#8a6a24;font-weight:600;
+    text-transform:uppercase;margin-bottom:10px}
+  .vizbox canvas{display:block;width:100%}
+  .vizgrid{display:grid;grid-template-columns:1.15fr .85fr;gap:16px;margin-top:18px}
+  .vizgrid .vizbox{margin-top:0}
 </style>
 </head>
 <body>
@@ -688,6 +696,129 @@
       '</svg><div class="val">0</div></div>';
   }
 
+
+  /* ===== 报告可视化绘制 ===== */
+  function barsChart(canvas, M, names) {
+    var ctx = canvas.getContext('2d');
+    var dpr = Math.min(devicePixelRatio || 1, 2);
+    var w = canvas.clientWidth || 640, hh = 240;
+    canvas.width = w * dpr; canvas.height = hh * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    var keys = [
+      { k: 'late', label: '超时单数', inv: true },
+      { k: 'wait', label: '平均等待', inv: true },
+      { k: 'p95', label: 'P95等待', inv: true },
+      { k: 'dist', label: '里程', inv: true },
+      { k: 'finish', label: '完工时间', inv: true },
+      { k: 'tp', label: '每小时单量', inv: false }
+    ];
+    var cols = ['#b08d57', '#e0b870', '#d6785a'];
+    var pad = { l: 42, r: 10, t: 16, b: 34 };
+    var gw = (w - pad.l - pad.r) / keys.length;
+    // 网格
+    ctx.strokeStyle = 'rgba(160,130,70,.16)'; ctx.lineWidth = 1;
+    for (var i = 0; i <= 4; i++) {
+      var y = pad.t + (hh - pad.t - pad.b) * i / 4;
+      ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(w - pad.r, y); ctx.stroke();
+      ctx.fillStyle = '#b0a58d'; ctx.font = '10px Inter,sans-serif';
+      ctx.fillText(String(100 - i * 25), 10, y + 3);
+    }
+    // 极值
+    var maxv = {};
+    keys.forEach(function (k) {
+      var vals = M.map(function (m) { return k.k === 'tp' ? (m.finish ? m.done / (m.finish / 3600) : 0) : m[k.k]; });
+      maxv[k.k] = Math.max.apply(null, vals) || 1;
+    });
+    var t0 = performance.now();
+    (function anim() {
+      var p = Math.min(1, (performance.now() - t0) / 900);
+      var e = 1 - Math.pow(1 - p, 3);
+      ctx.clearRect(0, 0, w, hh);
+      ctx.strokeStyle = 'rgba(160,130,70,.16)'; ctx.lineWidth = 1;
+      for (var i = 0; i <= 4; i++) {
+        var y = pad.t + (hh - pad.t - pad.b) * i / 4;
+        ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(w - pad.r, y); ctx.stroke();
+        ctx.fillStyle = '#b0a58d'; ctx.font = '10px Inter,sans-serif';
+        ctx.fillText(String(100 - i * 25), 10, y + 3);
+      }
+      keys.forEach(function (k, ki) {
+        var bx = pad.l + ki * gw + 6;
+        var bw = (gw - 14) / 3;
+        ctx.fillStyle = '#8b8272'; ctx.font = '10.5px Inter,sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText(k.label, bx + (gw - 14) / 2, hh - 12);
+        M.forEach(function (m, mi) {
+          var raw = k.k === 'tp' ? (m.finish ? m.done / (m.finish / 3600) : 0) : m[k.k];
+          var norm = k.inv ? (1 - raw / maxv[k.k]) : (raw / maxv[k.k]);
+          var bh = (hh - pad.t - pad.b) * norm * e;
+          ctx.fillStyle = cols[mi];
+          ctx.globalAlpha = mi === 1 ? 1 : .62;
+          ctx.fillRect(bx + mi * bw + 1, hh - pad.b - bh, bw - 3, bh);
+          ctx.globalAlpha = 1;
+        });
+      });
+      ctx.textAlign = 'left';
+      if (p < 1) requestAnimationFrame(anim);
+    })();
+  }
+
+  function radarChart(canvas, M, names) {
+    var ctx = canvas.getContext('2d');
+    var dpr = Math.min(devicePixelRatio || 1, 2);
+    var w = canvas.clientWidth || 320, hh = 250;
+    canvas.width = w * dpr; canvas.height = hh * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    var cx = w / 2, cy = hh / 2 + 4, R = Math.min(w, hh) * 0.34;
+    var axes = [
+      { label: '时效', get: function (m) { return 1 - m.late / 360; } },
+      { label: '等待', get: function (m) { return 1 - Math.min(1, m.wait / 1500); } },
+      { label: '稳定', get: function (m) { return 1 - Math.min(1, m.p95 / 3000); } },
+      { label: '距离', get: function (m) { return 1 - Math.min(1, m.dist / 3); } },
+      { label: '吞吐', get: function (m) { return Math.min(1, (m.finish ? m.done / (m.finish / 3600) : 0) / 450); } }
+    ];
+    var cols = ['#b08d57', '#e0b870', '#d6785a'];
+    var t0 = performance.now();
+    (function anim() {
+      var p = Math.min(1, (performance.now() - t0) / 1000);
+      var e = 1 - Math.pow(1 - p, 3);
+      ctx.clearRect(0, 0, w, hh);
+      // 网格
+      ctx.strokeStyle = 'rgba(160,130,70,.22)';
+      for (var ring = 1; ring <= 4; ring++) {
+        ctx.beginPath();
+        for (var i = 0; i <= axes.length; i++) {
+          var a = -Math.PI / 2 + i * 2 * Math.PI / axes.length;
+          var rr = R * ring / 4;
+          var x = cx + Math.cos(a) * rr, y = cy + Math.sin(a) * rr;
+          i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+      }
+      axes.forEach(function (ax, i) {
+        var a = -Math.PI / 2 + i * 2 * Math.PI / axes.length;
+        ctx.beginPath(); ctx.moveTo(cx, cy);
+        ctx.lineTo(cx + Math.cos(a) * R, cy + Math.sin(a) * R); ctx.stroke();
+        ctx.fillStyle = '#8b8272'; ctx.font = '11px Inter,sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText(ax.label, cx + Math.cos(a) * (R + 16), cy + Math.sin(a) * (R + 16) + 4);
+      });
+      M.forEach(function (m, mi) {
+        ctx.beginPath();
+        axes.forEach(function (ax, i) {
+          var a = -Math.PI / 2 + i * 2 * Math.PI / axes.length;
+          var v = Math.max(0.05, ax.get(m)) * e;
+          var x = cx + Math.cos(a) * R * v, y = cy + Math.sin(a) * R * v;
+          i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+        });
+        ctx.closePath();
+        ctx.strokeStyle = cols[mi]; ctx.lineWidth = mi === 1 ? 2.4 : 1.6;
+        ctx.stroke();
+        ctx.fillStyle = mi === 1 ? 'rgba(224,184,112,.22)' : (mi === 0 ? 'rgba(176,141,87,.10)' : 'rgba(214,120,90,.10)');
+        ctx.fill();
+      });
+      ctx.textAlign = 'left';
+      if (p < 1) requestAnimationFrame(anim);
+    })();
+  }
+
   window.__showReport = function (E, names, winIdx) {
     var M = E.map(function(e){
       var w = e.waits||[];
@@ -808,29 +939,13 @@
     ];
     function scoredIndex(o){ return S.indexOf(o); }
     document.getElementById('rnotes').innerHTML =
-      '<div class="tbl2"><div class="cap2">关键指标 · 本算法 vs 其余</div><table><thead><tr>' +
-      '<th>指标</th><th>' + names[winIdx] + '</th><th>次优</th><th>最差</th><th>相对优势</th></tr></thead><tbody>' +
-      '<tr><td>超时单数</td><td class="good">' + b.late + '</td><td>' + second.late +
-        '</td><td>' + order[2].late + '</td><td>少 ' + (order[2].late - b.late) + ' 单</td></tr>' +
-      '<tr><td>超时占比</td><td class="good">' + (b.lateRate*100).toFixed(1) + ' %</td><td>' +
-        (second.lateRate*100).toFixed(1) + ' %</td><td>' + (order[2].lateRate*100).toFixed(1) + ' %</td><td>低 ' +
-        ((order[2].lateRate - b.lateRate)*100).toFixed(1) + ' 个百分点</td></tr>' +
-      '<tr><td>平均等待</td><td class="good">' + b.wait + ' s</td><td>' + second.wait +
-        ' s</td><td>' + order[2].wait + ' s</td><td>快 ' + (order[2].wait - b.wait) + ' s</td></tr>' +
-      '<tr><td>P95 等待</td><td class="good">' + b.p95 + ' s</td><td>' + second.p95 +
-        ' s</td><td>' + order[2].p95 + ' s</td><td>低 ' + (order[2].p95 - b.p95) + ' s</td></tr>' +
-      '<tr><td>累计里程</td><td class="good">' + b.dist.toFixed(2) + ' km</td><td>' +
-        second.dist.toFixed(2) + ' km</td><td>' + order[2].dist.toFixed(2) + ' km</td><td>省 ' +
-        ((1 - b.dist / (order[2].dist || 1)) * 100).toFixed(0) + ' %</td></tr>' +
-      '<tr><td>每小时完成</td><td class="good">' +
-        (b.finish ? (b.done / (b.finish / 3600)).toFixed(0) : 0) + ' 单/h</td><td>' +
-        (second.finish ? (second.done / (second.finish / 3600)).toFixed(0) : 0) + ' 单/h</td><td>' +
-        (order[2].finish ? (order[2].done / (order[2].finish / 3600)).toFixed(0) : 0) + ' 单/h</td><td>高 ' +
-        ((( b.finish ? b.done/(b.finish/3600) : 0) - (order[2].finish ? order[2].done/(order[2].finish/3600) : 0))).toFixed(0) +
-        ' 单/h</td></tr>' +
-      '</tbody></table></div>';
+      '<div class="vizbox"><div class="cap2">六项指标对比（越高越好）</div><canvas id="rbars"></canvas></div>';
+    setTimeout(function(){
+      var c = document.getElementById('rbars');
+      if (c) barsChart(c, M, names);
+    }, 200);
 
-    // ===== 分阶段超时表 =====
+    // ===== 分阶段超时（热力条） + 诊断 =====
     function lateAt(m, t) {
       var sp = m.samples || [], prev = { t: 0, late: 0 };
       for (var k = 0; k < sp.length; k++) {
@@ -842,26 +957,54 @@
       }
       return m.late;
     }
-    var stages = '<div class="tbl2" style="margin-top:18px"><div class="cap2">分阶段累计超时（单）</div>' +
-      '<table><thead><tr><th>阶段</th><th>' + names[0] + '</th><th>' + names[1] + '</th><th>' + names[2] + '</th></tr></thead><tbody>';
-    [[0.25, '前 25%'], [0.5, '25–50%'], [0.75, '50–75%'], [1, '75–100%']].forEach(function (st) {
-      var row = '<tr><td>' + st[1] + '</td>';
-      var vals = M.map(function (m) { return lateAt(m, m.finish * st[0]); });
-      var mn = Math.min.apply(null, vals);
-      vals.forEach(function (v) { row += '<td class="' + (v === mn ? 'good' : '') + '">' + v + '</td>'; });
-      stages += row + '</tr>';
-    });
-    stages += '</tbody></table></div>';
+    var stagesHtml = '<div class="vizbox"><div class="cap2">分阶段累计超时（色越深越差）</div><canvas id="rstage"></canvas></div>';
+    var diagHtml = '<div class="vizbox"><div class="cap2">五维能力雷达</div><canvas id="rradar"></canvas></div>';
+    document.getElementById('rsec').innerHTML = '<div class="vizgrid">' + stagesHtml + diagHtml + '</div>';
 
-    // ===== 诊断表 =====
-    var diag = '<div class="tbl2" style="margin-top:18px"><div class="cap2">算法诊断</div>' +
-      '<table><thead><tr><th>算法</th><th>优势</th><th>短板</th><th>结论</th></tr></thead><tbody>' +
-      '<tr><td>' + names[0] + '</td><td>前期行走少</td><td>不看截止时间，长尾堆积 ' + M[0].late + ' 单</td><td class="bad">次优</td></tr>' +
-      '<tr><td>' + names[1] + '</td><td>超时、等待、里程三项同时最优</td><td>需人工设定 γ 权重</td><td class="good">推荐</td></tr>' +
-      '<tr><td>' + names[2] + '</td><td>单点救援最快</td><td>折返严重，里程 ' + M[2].dist.toFixed(2) + ' km</td><td class="bad">不推荐</td></tr>' +
-      '</tbody></table></div>';
+    setTimeout(function () {
+      var sc = document.getElementById('rstage');
+      if (!sc) return;
+      var ctx = sc.getContext('2d');
+      var dpr = Math.min(devicePixelRatio || 1, 2);
+      var w = sc.clientWidth || 420, hh = 250;
+      sc.width = w * dpr; sc.height = hh * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      var marks = [0.25, 0.5, 0.75, 1];
+      var rowsData = M.map(function (m) {
+        return marks.map(function (t) { return lateAt(m, m.finish * t); });
+      });
+      var all = [].concat.apply([], rowsData);
+      var mx = Math.max.apply(null, all) || 1;
+      var t0 = performance.now();
+      (function anim() {
+        var p = Math.min(1, (performance.now() - t0) / 900);
+        var e = 1 - Math.pow(1 - p, 3);
+        ctx.clearRect(0, 0, w, hh);
+        var top = 12, rowH = (hh - top - 26) / 3, colW = (w - 70) / 4;
+        ['25%', '50%', '75%', '100%'].forEach(function (lb, ci) {
+          ctx.fillStyle = '#8b8272'; ctx.font = '10.5px Inter,sans-serif'; ctx.textAlign = 'center';
+          ctx.fillText(lb, 60 + ci * colW + colW / 2, hh - 8);
+        });
+        rowsData.forEach(function (row, ri) {
+          ctx.fillStyle = '#6b6047'; ctx.font = '11px Inter,sans-serif'; ctx.textAlign = 'left';
+          ctx.fillText(names[ri].replace(' 最近邻', '').replace(' 最短处理', ''), 6, top + ri * rowH + rowH / 2 + 4);
+          row.forEach(function (v, ci) {
+            var k = v / mx;
+            var alpha = 0.08 + 0.75 * k * e;
+            ctx.fillStyle = 'rgba(198,120,60,' + alpha.toFixed(3) + ')';
+            ctx.fillRect(60 + ci * colW + 2, top + ri * rowH + 4, colW - 6, rowH - 10);
+            ctx.fillStyle = k > 0.55 ? '#fff' : '#6b4a2a';
+            ctx.font = 'bold 11px Inter,sans-serif'; ctx.textAlign = 'center';
+            ctx.fillText(v, 60 + ci * colW + colW / 2, top + ri * rowH + rowH / 2 + 4);
+          });
+        });
+        if (p < 1) requestAnimationFrame(anim);
+      })();
+    }, 260);
 
-    document.getElementById('rsec').innerHTML = stages + diag;
+    setTimeout(function(){
+      var rc = document.getElementById('rradar');
+      if (rc) radarChart(rc, M, names);
+    }, 320);
 
     // 深度分析
     var distRatio = third.dist ? (third.dist/b.dist) : 0;
